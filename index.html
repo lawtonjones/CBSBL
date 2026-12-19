@@ -311,7 +311,8 @@ button{font:inherit;color:inherit}
   .grid{grid-template-columns:1fr;gap:8px}
   .tcard{padding:12px 14px;min-height:0;border-radius:14px;gap:12px}.tcard img{width:40px;height:40px}.tcard b{font-size:15px}.tcard span{font-size:12px}
   .tcard .stars{font:700 11px Inter,sans-serif}.tcard .stars small{display:inline;font-size:11px;color:var(--blue);margin-left:3px}
-  .hero .wrap{padding-top:8px;padding-bottom:12px;gap:6px}
+  .hero .wrap{padding-top:8px;padding-bottom:26px;gap:6px}
+  .hero + .wrap > .sec:first-child{padding-top:12px}
   .hero .back{min-height:30px;font-size:15px}
   .hero .tile{width:56px;height:56px;border-radius:14px}.hero .tile img{width:44px;height:44px}
   .hero .id{gap:12px}.hero .id h1{font-size:28px;line-height:1}.hero .id p{margin-top:2px;font-size:12px}
@@ -800,7 +801,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219172506';
+const BUILD = '20261219172826';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fetch('schedules.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), fetch('games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ days: {}, ranks: [] })), fetch('tables.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null)]).then(([d, s, g, tb]) => {
   teams = d; SCHED = s; GAMES = g.days;
