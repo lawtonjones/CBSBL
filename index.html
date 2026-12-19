@@ -293,6 +293,11 @@ a,button{touch-action:manipulation}
 .pc small{font-size:12px;color:var(--muted)}
 .mmid small.stat{color:#C0261A;font-weight:700}
 .src{font-size:13px;color:var(--muted);padding:28px 0 40px}
+body.tint{background:color-mix(in srgb,var(--tc) 9%,var(--bg))}
+body.tint .acc b,body.tint .seeall,body.tint .acchead .accbtn svg,body.tint .nextg .tag{color:var(--ta)}
+body.tint .seg button[aria-pressed=true]{background:var(--ta)}
+body.tint .nextg .dt{background:color-mix(in srgb,var(--tc) 14%,var(--card));color:var(--ta)}
+body.tint .pl .no{background:color-mix(in srgb,var(--tc) 12%,var(--card));color:var(--ta)}
 /* Phone layout (matches the app screens design) */
 .bnav{display:none}
 .mobtop{display:none}
@@ -454,7 +459,19 @@ function recLine(t){
   const cur = `${REC[t.id][0]}-${REC[t.id][1]}${row && row[1] + row[2] ? ` (${row[1]}-${row[2]} ${esc(C ? C[1] : '')})` : ''}`;
   return `${cur} · 2026: ${esc(t.ovr26)}`;
 }
+// Team pages: a light wash of the school color with school-color accents.
+// Very light school colors (gold, yellow) are darkened for the accents so text stays readable.
+function teamTint(c){
+  const b = document.body;
+  if (!c) { b.classList.remove('tint'); b.style.removeProperty('--tc'); b.style.removeProperty('--ta'); return; }
+  const m = /^#?([0-9a-f]{6})$/i.exec(c); let ta = c;
+  if (m) { const n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, bl = n & 255;
+    const L = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }, lum = .2126 * L(r) + .7152 * L(g) + .0722 * L(bl);
+    if (lum > .25) ta = `color-mix(in srgb, ${c} 55%, #000)`; }
+  b.style.setProperty('--tc', c); b.style.setProperty('--ta', ta); b.classList.add('tint');
+}
 function team(t){
+  teamTint(t.color);
   document.title = `${t.name} ${t.mascot} · CBSBL`;
   const acc = [[t.nat.length === 1 ? 'National title' : 'National titles', t.nat.length], ['College World Series', t.cws[0]], ['NCAA tournaments', t.ncaa[0]], ['Conference titles', t.ct[0]]].filter(a => a[1] > 0);
   const yr = [];
@@ -784,6 +801,7 @@ function standings(conf){
   });
 }
 function route(){
+  teamTint(null);
   clearInterval(LIVE.timer);
   const h = location.hash, onScores = !h || h === '#scores';
   const tab = onScores || /^#game-/.test(h) ? 'scores' : h === '#top25' ? 'top25' : /^#standings/.test(h) ? 'standings' : 'teams';
@@ -805,7 +823,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219173406';
+const BUILD = '20261219174003';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fetch('schedules.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), fetch('games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ days: {}, ranks: [] })), fetch('tables.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null)]).then(([d, s, g, tb]) => {
   teams = d; SCHED = s; GAMES = g.days;
