@@ -175,7 +175,7 @@ a,button{touch-action:manipulation}
 .sc-head span{font-weight:600;color:var(--soft);font-size:14px}
 .sc-head{align-items:center}.sc-tools{display:flex;gap:8px;align-items:center}
 .scbtn{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid light-dark(#B9C8F2,#2E4A99);background:var(--card);color:var(--soft);font:600 13px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.scbtn svg{color:var(--blue)}.scbtn.today{background:var(--blue);border-color:var(--blue);color:#fff}
+.scbtn svg{color:var(--blue)}.scbtn.today{background:var(--card);border-color:var(--blue);color:var(--blue);font-weight:700}
 .daybar{display:flex;gap:10px;overflow-x:auto;width:min(100%,400px);scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
 .daybar::-webkit-scrollbar{display:none}
 .daybar>button{flex:0 0 calc((100% - 40px)/5);scroll-snap-align:start;min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0;font:inherit}
@@ -828,7 +828,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219175924';
+const BUILD = '20261219180252';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
