@@ -452,7 +452,7 @@ function team(t){
   app.innerHTML = `<section class="hero" style="background:${t.color}"><div class="wrap">
     <a class="back" href="#${t.conf}">‹ All ${(CONFS.find(c => c[0] === t.conf) || CONFS[0])[1]} teams</a>
     <div class="id"><div class="tile"><img src="${t.logo}" alt="${esc(t.name)} logo"></div><div><h1 class="nm">${esc(t.name)} <span style="white-space:nowrap">${esc(t.mascot)}</span></h1><p>${recLine(t)}</p></div></div>
-    <div class="note">Head coach: <b>${esc(t.coach)}</b> · Home: ${esc(t.stadium)}</div></div></section>
+    <div class="note">Head coach: <b>${esc(t.coach)}</b><br>Home: ${esc(t.stadium)}</div></div></section>
   <div class="wrap">
     <section class="sec"><h2 class="acchead">${yr.length ? `<button class="accbtn" aria-expanded="false" aria-controls="years">Program accomplishments<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : 'Program accomplishments'}</h2>
       ${acc.length ? `<div class="acc${acc.length === 4 ? ' acc4' : ''}">${acc.map(a => `<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div>` : `<p class="flag">No Division I conference titles or NCAA tournament trips yet.</p>`}
