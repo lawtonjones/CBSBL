@@ -411,9 +411,9 @@ function list(conf){
   const body = C
     ? `<div class="lhd"><h2>${esc(C[3])}</h2><span>${teams.filter(t => t.conf === C[0]).length} teams</span></div><div class="grid">${teams.filter(t => t.conf === C[0]).map(t => `<a class="tcard" href="#team-${t.id}"><img src="${t.logo}" alt=""><div><b>${esc(t.name)}</b><span>${esc(t.mascot)} · <span style="display:inline;white-space:nowrap">${esc(t.ovr26)}</span></span></div>${t.nat.length ? `<div class="stars">${t.nat.length}<small>${t.nat.length > 1 ? 'titles' : 'title'}</small></div>` : ''}<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA4B8" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</div>`
     : `<div class="lhd"><h2>All Conferences</h2><span>${teams.length} teams</span></div><div class="cgrid">${CONFS.map(c => { const ts = teams.filter(t => t.conf === c[0]); return `<a class="ccard" href="#${c[0]}"><div class="lg"><img src="conf/${c[0]}.png?v=hd" alt=""></div><div><b>${esc(c[3])}</b><span>${ts.length} teams</span></div></a>`; }).join('')}</div>`;
-  app.innerHTML = `<div class="thero"><div class="wrap"><span class="eyebrow">DIVISION I BASEBALL</span><h1>Conferences</h1>
-    <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="q">Search all teams</label><input id="q" type="search" placeholder="Search teams" autocomplete="off" value="${esc(q)}"></div></div></div>
-    <div class="wrap"><div id="hits"></div><div id="browse"><div style="padding:16px 0 4px">${sel}</div>${body}</div></div>`;
+  app.innerHTML = `<div class="wrap"><div class="sthead" style="padding-bottom:4px"><h1>Teams</h1>
+    <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="q">Search all teams</label><input id="q" type="search" placeholder="Search teams" autocomplete="off" value="${esc(q)}"></div></div>
+    <div id="hits"></div><div id="browse"><div style="padding:16px 0 4px">${sel}</div>${body}</div></div>`;
   const qi = document.getElementById('q'), hits = document.getElementById('hits'), browse = document.getElementById('browse');
   const run = () => {
     q = qi.value; const k = q.trim().toLowerCase();
@@ -842,7 +842,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219181142';
+const BUILD = '20261219181623';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
