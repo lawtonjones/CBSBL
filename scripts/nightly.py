@@ -184,7 +184,9 @@ def tables(G):
     rpi.sort(key=lambda x: -x[1])
     old = load(P('tables.json')) if os.path.exists(P('tables.json')) else {}
     poll = old.get('poll') or load(P('scripts', 'poll.json'))
-    save(P('tables.json'), {'poll': poll, 'asOf': fin[-1][0] if fin else None, 'rpi': rpi, 'standings': stand})
+    out = {k: v for k, v in old.items() if k.startswith('poll')}  # keep the poll and its title/date
+    out.update({'poll': poll, 'asOf': fin[-1][0] if fin else None, 'rpi': rpi, 'standings': stand})
+    save(P('tables.json'), out)
 
 if __name__ == '__main__':
     main()
