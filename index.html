@@ -371,7 +371,7 @@ const CONFS = [['sec','SEC','SEC baseball', 'SEC'],['acc','ACC','ACC baseball', 
   ['mvc','Missouri Valley','Missouri Valley baseball', 'Missouri Valley'],
   ['nec','NEC','NEC baseball', 'NEC'],['ovc','Ohio Valley','Ohio Valley baseball', 'Ohio Valley'],['patriot','Patriot League','Patriot League baseball', 'Patriot League'],['swac','SWAC','SWAC baseball', 'SWAC'],['socon','SoCon','SoCon baseball', 'SoCon'],['southland','Southland','Southland baseball', 'Southland'],['summit','Summit League','Summit League baseball', 'The Summit League'],['bigwest','Big West','Big West baseball', 'Big West']];
 // Power four first (ACC, Big Ten, Big 12, SEC), then every other conference A to Z
-const TOP = ['acc','big10','big12', 'ACC'];
+const TOP = ['acc','big10','big12','sec'];
 CONFS.sort((a, b) => { const i = TOP.indexOf(a[0]), j = TOP.indexOf(b[0]); if (i >= 0 || j >= 0) return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); return a[1].localeCompare(b[1]); });
 const isP = p => /^(RHP|LHP|P)$/.test(p) || /^(RHP|LHP)\//.test(p);
 
@@ -786,7 +786,7 @@ function route(){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219165203';
+const BUILD = '20261219165239';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fetch('schedules.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), fetch('games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ days: {}, ranks: [] })), fetch('tables.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null)]).then(([d, s, g, tb]) => {
   teams = d; SCHED = s; GAMES = g.days;
