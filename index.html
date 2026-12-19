@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1F4FD1">
+<meta name="theme-color" content="#F3F6FC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CBSBL">
@@ -19,7 +19,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#F3F6FC,#0B1020);--card:light-dark(#FFFFFF,#141B2E);--line:light-dark(#E1E7F2,#243049);--ink:light-dark(#0E1A33,#EEF2F8);--muted:light-dark(#5E6B85,#9BA8C0);--soft:light-dark(#3B4763,#C9D2E3);--blue:#1F4FD1;--chip:light-dark(#EAF0FD,#1A2647);--chipInk:light-dark(#1A3A8F,#AFC4FF)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html{background:var(--topbg,var(--bg))}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0}
 a{color:inherit}
 button{font:inherit;color:inherit}
@@ -297,7 +298,7 @@ button{font:inherit;color:inherit}
   .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
   .bnav a{flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none}
   .bnav a[aria-current=page]{color:var(--blue)}
-  .mobtop{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 0 0}
+  .mobtop{display:flex;align-items:center;justify-content:space-between;padding:calc(30px + env(safe-area-inset-top)) 0 0}
   .mobtop img{width:44px;height:44px;border-radius:50%;display:block}
   .mobtop span{font:700 10px Inter,sans-serif;letter-spacing:.12em;color:var(--blue);border:1px solid light-dark(#B9C8F2,#2E4A99);border-radius:999px;padding:4px 10px}
   .wrap{padding:0 16px}
@@ -775,6 +776,7 @@ function route(){
   const h = location.hash, onScores = !h || h === '#scores';
   const tab = onScores || /^#game-/.test(h) ? 'scores' : h === '#top25' ? 'top25' : /^#standings/.test(h) ? 'standings' : 'teams';
   document.querySelectorAll('.tabs a, .bnav a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  topColor(null);
   if (onScores) { sc.cal = false; scores(); return; }
   if (h === '#top25') { top25(); window.scrollTo(0, 0); return; }
   if (/^#standings/.test(h)) { standings(h.slice(11)); window.scrollTo(0, 0); return; }
@@ -783,10 +785,16 @@ function route(){
   const m = location.hash.match(/^#team-([a-z]+)$/);
   const t = m && teams.find(x => x.id === m[1]);
   if (t) { team(t); window.scrollTo(0, 0); } else list((location.hash || '#all').slice(1));
+  topColor(t ? t.color : getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#1F4FD1');
+}
+// The strip behind the phone's status bar matches the header under it (blue on Teams, team color on team pages)
+function topColor(c){
+  document.documentElement.style.setProperty('--topbg', c || 'var(--bg)');
+  let m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', c || '#F3F6FC');
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219170626';
+const BUILD = '20261219171321';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fetch('schedules.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), fetch('games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ days: {}, ranks: [] })), fetch('tables.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null)]).then(([d, s, g, tb]) => {
   teams = d; SCHED = s; GAMES = g.days;
