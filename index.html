@@ -365,13 +365,13 @@ function nextLine(t){
   const d = pd(x[0]);
   return `${DOW[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()} · ${x[2] === 'a' ? 'at' : 'vs'} ${x[3]} · ${x[8] || parkTime(x[7], x[9], x[1])}`;
 }
-const CONFS = [['sec','SEC','SEC baseball','Southeastern Conference'],['acc','ACC','ACC baseball','Atlantic Coast Conference'],['big12','Big 12','Big 12 baseball','Big 12 Conference'],['big10','Big Ten','Big Ten baseball','Big Ten Conference'],['pac12','Pac-12','Pac-12 baseball','Pac-12 Conference'],['sunbelt','Sun Belt','Sun Belt baseball','Sun Belt Conference'],['american','American','American baseball','American Conference'],['mwc','Mountain West','Mountain West baseball','Mountain West Conference'],['wcc','WCC','WCC baseball','West Coast Conference'],['bigeast','Big East','Big East baseball','Big East Conference'],['a10','Atlantic 10','Atlantic 10 baseball','Atlantic 10 Conference'],['americaeast','America East','America East baseball','America East Conference'],['bigsouth','Big South','Big South baseball','Big South Conference'],['asun','ASUN','ASUN baseball','Atlantic Sun Conference'],['uac','UAC','UAC baseball','United Athletic Conference'],['caa','CAA','CAA baseball','Coastal Athletic Association'],['cusa','CUSA','Conference USA baseball','Conference USA'],['horizon','Horizon','Horizon League baseball','Horizon League'],['ivy','Ivy','Ivy League baseball','Ivy League'],
-  ['maac','MAAC','MAAC baseball','Metro Atlantic Athletic Conference'],
-  ['mac','MAC','MAC baseball','Mid-American Conference'],
-  ['mvc','Missouri Valley','Missouri Valley baseball','Missouri Valley Conference'],
-  ['nec','NEC','NEC baseball','Northeast Conference'],['ovc','Ohio Valley','Ohio Valley baseball','Ohio Valley Conference'],['patriot','Patriot League','Patriot League baseball','Patriot League'],['swac','SWAC','SWAC baseball','Southwestern Athletic Conference'],['socon','SoCon','SoCon baseball','Southern Conference'],['southland','Southland','Southland baseball','Southland Conference'],['summit','Summit League','Summit League baseball','The Summit League'],['bigwest','Big West','Big West baseball','Big West Conference']];
+const CONFS = [['sec','SEC','SEC baseball', 'SEC'],['acc','ACC','ACC baseball', 'ACC'],['big12','Big 12','Big 12 baseball', 'Big 12'],['big10','Big Ten','Big Ten baseball', 'Big Ten'],['pac12','Pac-12','Pac-12 baseball', 'Pac-12'],['sunbelt','Sun Belt','Sun Belt baseball', 'Sun Belt'],['american','American','American baseball', 'American'],['mwc','Mountain West','Mountain West baseball', 'Mountain West'],['wcc','WCC','WCC baseball', 'WCC'],['bigeast','Big East','Big East baseball', 'Big East'],['a10','Atlantic 10','Atlantic 10 baseball', 'Atlantic 10'],['americaeast','America East','America East baseball', 'America East'],['bigsouth','Big South','Big South baseball', 'Big South'],['asun','ASUN','ASUN baseball', 'ASUN'],['uac','UAC','UAC baseball', 'UAC'],['caa','CAA','CAA baseball', 'Coastal Athletic Association'],['cusa','CUSA','Conference USA baseball', 'Conference USA'],['horizon','Horizon','Horizon League baseball', 'Horizon League'],['ivy','Ivy','Ivy League baseball', 'Ivy League'],
+  ['maac','MAAC','MAAC baseball', 'MAAC'],
+  ['mac','MAC','MAC baseball', 'MAC'],
+  ['mvc','Missouri Valley','Missouri Valley baseball', 'Missouri Valley'],
+  ['nec','NEC','NEC baseball', 'NEC'],['ovc','Ohio Valley','Ohio Valley baseball', 'Ohio Valley'],['patriot','Patriot League','Patriot League baseball', 'Patriot League'],['swac','SWAC','SWAC baseball', 'SWAC'],['socon','SoCon','SoCon baseball', 'SoCon'],['southland','Southland','Southland baseball', 'Southland'],['summit','Summit League','Summit League baseball', 'The Summit League'],['bigwest','Big West','Big West baseball', 'Big West']];
 // Power four first (ACC, Big Ten, Big 12, SEC), then every other conference A to Z
-const TOP = ['acc','big10','big12','sec'];
+const TOP = ['acc','big10','big12', 'ACC'];
 CONFS.sort((a, b) => { const i = TOP.indexOf(a[0]), j = TOP.indexOf(b[0]); if (i >= 0 || j >= 0) return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); return a[1].localeCompare(b[1]); });
 const isP = p => /^(RHP|LHP|P)$/.test(p) || /^(RHP|LHP)\//.test(p);
 
@@ -740,6 +740,8 @@ function top25(){
   app.innerHTML = `<div class="wrap" style="max-width:672px"><div class="t25head"><h1>Top 25</h1><span>${esc(sub)}</span></div><div class="seg3" role="group" aria-label="Rankings"><button data-v="poll" aria-pressed="${isPoll}">Poll</button><button data-v="rpi" aria-pressed="${!isPoll}">RPI</button></div>${body}</div>`;
   app.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { t25view = b.dataset.v; top25(); }));
 }
+// Official names, so searching "Southeastern" still finds the SEC
+const FULLNAME = {"sec": "Southeastern Conference", "acc": "sec", "big12": "Big 12 Conference", "big10": "Big Ten Conference", "pac12": "Pac-12 Conference", "sunbelt": "Sun Belt Conference", "american": "American Conference", "mwc": "Mountain West Conference", "wcc": "West Coast Conference", "bigeast": "Big East Conference", "a10": "Atlantic 10 Conference", "americaeast": "America East Conference", "bigsouth": "Big South Conference", "asun": "Atlantic Sun Conference", "uac": "United Athletic Conference", "caa": "Coastal Athletic Association", "cusa": "Conference USA", "horizon": "Horizon League", "ivy": "Ivy League", "maac": "Metro Atlantic Athletic Conference", "mac": "Mid-American Conference", "mvc": "Missouri Valley Conference", "nec": "Northeast Conference", "ovc": "Ohio Valley Conference", "patriot": "Patriot League", "swac": "Southwestern Athletic Conference", "socon": "Southern Conference", "southland": "Southland Conference", "summit": "The Summit League", "bigwest": "Big West Conference"};
 function standings(conf){
   const C = CONFS.find(c => c[0] === conf);
   document.title = C ? 'CBSBL ' + C[1] + ' standings' : 'CBSBL standings';
@@ -764,7 +766,7 @@ function standings(conf){
   cq.addEventListener('input', () => {
     const k = cq.value.trim().toLowerCase();
     if (!k) { cview.innerHTML = base; return; }
-    const m = CONFS.filter(c => (c[0] + ' ' + c[1] + ' ' + c[3]).toLowerCase().includes(k));
+    const m = CONFS.filter(c => (c[0] + ' ' + c[1] + ' ' + c[3] + ' ' + (FULLNAME[c[0]] || '')).toLowerCase().includes(k));
     cview.innerHTML = list(m, 'Results', `${m.length} ${m.length === 1 ? 'conference' : 'conferences'}`);
   });
 }
@@ -784,7 +786,7 @@ function route(){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219164026';
+const BUILD = '20261219165203';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fetch('schedules.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), fetch('games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ days: {}, ranks: [] })), fetch('tables.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null)]).then(([d, s, g, tb]) => {
   teams = d; SCHED = s; GAMES = g.days;
