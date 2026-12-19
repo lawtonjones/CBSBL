@@ -461,7 +461,7 @@ function schedule(t){
   const full = months.map(mo => `<h3>${['January','February','March','April','May','June','July','August','September','October','November','December'][mo.m].toUpperCase()}</h3>${mo.rows.map(([x, i]) => { const dd = pd(x[0]); return `<div class="grow${i === ci ? ' cur' : ''}"><span class="d">${DOW[dd.getDay()]} ${dd.getMonth() + 1}/${dd.getDate()}</span><div class="o">${oppHTML(x)}</div>${x[8] ? `<span class="r l">${esc(x[8])}</span>` : x[6] ? res(x[6]) : `<span class="r">${esc(parkTime(x[7], x[9], x[1]))}</span>`}<div class="loc">${esc(fmtLoc(x[5]))}${x[2] === 'n' ? ' · Neutral site' : ''}</div></div>`; }).join('')}`).join('');
   return `<section class="sec" id="sched"><div class="shead"><h2>2027 schedule</h2><button class="seeall" aria-expanded="false" aria-controls="glist">See schedule</button></div>
     <div class="nextg"><div class="dt"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b><small>${DOW[d.getDay()].toUpperCase()}</small></div>
-      <div style="min-width:0"><div class="tag">${tag}</div>${matchup(t, g)}<div class="meta">${esc(where)}${g[2] === 'n' ? ' · Neutral site' : ''}</div></div>
+      <div style="min-width:0"><div class="tag">${tag}</div><div class="op">${oppHTML(g)}</div><div class="meta">${esc(where)}${g[2] === 'n' ? ' · Neutral site' : ''}</div></div>
       <div class="tm">${g[8] ? `<span style="color:#C62828;font-size:16px">${esc(g[8])}</span>` : g[6] ? res(g[6]) : esc(parkTime(g[7], g[9], g[1]))}</div></div>
     <div class="glist" id="glist" hidden>${full}</div>${auto ? `<p class="flag" style="margin-top:10px">${esc(t.name)} hasn't posted its full 2027 schedule yet, so these games come from its opponents' schedules and ESPN.</p>` : ''}</section>`;
 }
@@ -842,7 +842,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219181006';
+const BUILD = '20261219181142';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
