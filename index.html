@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CBSBL teams</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F4FD1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CBSBL">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>CBSBL</title>
 <link rel="icon" href="logo.png">
 <meta name="claude:search" content="A college baseball fan app prototype showing every team in the SEC, ACC, Big 12, Big Ten, Pac-12, Sun Belt, American, Mountain West and Big West baseball conferences, with a switch between conferences. Tap a team to open its page with its logo, program accomplishments such as national titles and College World Series trips, its 2026 season and its full roster. White and royal blue sports-app look, like a team page in a league app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -425,13 +432,17 @@ async function loadLive(date){
       const sides = (c.competitors || []).map(x => ({ id: ourId(x.team) || ('?' + nrm(x.team && x.team.location)), score: x.score, home: x.homeAway === 'home', hits: x.hits, errors: x.errors, ls: (x.linescores || []).map(l => l.value) }));
       if (sides.length !== 2) return;
       const s = c.situation;
-      const rec = { eid: ev.id, state: st.state, name: st.name || '', detail: st.shortDetail || st.detail || '', sides,
+      const v = c.venue || {}, ad = v.address || {};
+      const extra = { names: (c.competitors || []).map(x => (x.team && (x.team.location || x.team.displayName)) || ''), start: c.startDate || ev.date, timeValid: c.timeValid !== false, neutral: !!c.neutralSite,
+        loc: [ad.city, ad.state, v.fullName].filter(Boolean).join(', '), note: ((c.notes || [])[0] || {}).headline || '' };
+      const rec = { extra, eid: ev.id, state: st.state, name: st.name || '', detail: st.shortDetail || st.detail || '', sides,
         sit: s ? { b: s.balls || 0, s: s.strikes || 0, o: s.outs || 0, on: [!!s.onFirst, !!s.onSecond, !!s.onThird] } : null,
         tv: [...new Set((c.broadcasts || []).flatMap(b => b.names || []))].join(', ') };
       const k = pairKey(sides[0].id, sides[1].id); (map[k] = map[k] || []).push(rec);
     });
     Object.values(map).forEach(l => l.sort((a, b) => +a.eid - +b.eid));
     LIVE.day[date] = map; LIVE.got[date] = Date.now(); LIVE.ok = true;
+    addMissing(date, map);
   } catch (e) { LIVE.ok = false; LIVE.failAt = Date.now(); }
 }
 // The ESPN record for one of our games (doubleheaders matched in order)
@@ -442,6 +453,27 @@ function liveOf(date, g){
   const r = list[same.indexOf(g)]; if (!r) return null;
   const as = r.sides.find(x => x.id === a) || r.sides.find(x => !x.home), hs = r.sides.find(x => x.id === h) || r.sides.find(x => x.home);
   return Object.assign({}, r, { as, hs });
+}
+// ESPN games that aren't on any schedule yet (conference tournaments, regionals, super regionals,
+// College World Series, games decided earlier the same day) are added to the day so they show on Scores.
+const STZ = { AL:'America/Chicago',AZ:'America/Phoenix',AR:'America/Chicago',CA:'America/Los_Angeles',CO:'America/Denver',IA:'America/Chicago',ID:'America/Denver',IL:'America/Chicago',KS:'America/Chicago',LA:'America/Chicago',MN:'America/Chicago',MO:'America/Chicago',MS:'America/Chicago',MT:'America/Denver',NE:'America/Chicago',NM:'America/Denver',NV:'America/Los_Angeles',ND:'America/Chicago',OK:'America/Chicago',OR:'America/Los_Angeles',SD:'America/Chicago',TN:'America/Chicago',TX:'America/Chicago',UT:'America/Denver',WA:'America/Los_Angeles',WI:'America/Chicago',WY:'America/Denver',HI:'Pacific/Honolulu' };
+const SAB = { alabama:'AL',arizona:'AZ',arkansas:'AR',california:'CA',colorado:'CO',iowa:'IA',idaho:'ID',illinois:'IL',kansas:'KS',louisiana:'LA',minnesota:'MN',missouri:'MO',mississippi:'MS',montana:'MT',nebraska:'NE','new mexico':'NM',nevada:'NV','north dakota':'ND',oklahoma:'OK',oregon:'OR','south dakota':'SD',tennessee:'TN',texas:'TX',utah:'UT',washington:'WA',wisconsin:'WI',wyoming:'WY',hawaii:'HI' };
+function addMissing(date, map){
+  const list = GAMES[date] = GAMES[date] || [];
+  Object.keys(map).forEach(k => {
+    const have = list.filter(g => pairKey(g[0] || '?' + nrm(g[1]), g[2] || '?' + nrm(g[3])) === k).length;
+    map[k].slice(have).forEach(r => {
+      if (list.some(g => g[14] === r.eid)) return;
+      if (!r.sides.every(x => teams.find(t => t.id === x.id))) return; // both Division I
+      const nm = (x, i) => { const t = teams.find(t => t.id === x.id); return t ? t.name : r.extra.names[r.sides.indexOf(x)] || ''; };
+      if (r.extra.names.some(n => /\bTBD\b|winner|loser/i.test(n))) return;
+      const a = r.sides.find(x => !x.home) || r.sides[0], h = r.sides.find(x => x.home) || r.sides[1];
+      const parts = r.extra.loc.split(', '), st = parts[1] ? (SAB[parts[1].toLowerCase()] || parts[1]) : '';
+      const ts = r.extra.timeValid && r.extra.start ? Date.parse(r.extra.start) : null;
+      const real = x => teams.find(t => t.id === x.id) ? x.id : null;
+      list.push([real(a), nm(a), real(h), nm(h), ts ? '' : 'TBA', [parts[0], st, parts.slice(2).join(', ')].filter(Boolean).join(', '), r.extra.neutral ? 1 : 0, '', '', ts, '', STZ[st] || 'America/New_York', 1, r.extra.note, r.eid]);
+    });
+  });
 }
 // One game with live data laid over the schedule: [..., liveRecord]
 function view(date, g){
@@ -471,7 +503,7 @@ function gameCard(g0, idx){
     if (live) score = (id && L.as && L.as.id === id) || (!id && name === g[1]) ? L.as.score : L.hs.score;
     return `<div class="gt${done ? (won ? ' win' : ' lose') : ''}">${tm ? `<img class="lg" src="${tm.logo}" alt="">` : '<span class="lg"></span>'}<span class="rk">${(id && RANK[id]) || ''}</span><span class="nm2"><span>${esc(name)}</span>${id && isFav(id) ? STAR(14, 'favstar', 'Favorite') : ''}</span>${done || live ? `<span class="sc">${esc(score)}</span>` : `<span class="rc">${r ? r[0] + '-' + r[1] : ''}</span>`}</div>`; };
   const p = (g[5] || '').split(', '), fav = (g[0] && isFav(g[0])) || (g[2] && isFav(g[2]));
-  return `<a class="gcard${fav ? ' fav' : ''}${live ? ' live' : ''}" href="#game-${sc.date}-${idx}" aria-label="${esc(g[1])} at ${esc(g[3])}, ${done ? 'final' : esc(g[10] || showTime(g[9], g[4]))}"><div class="tms">${row(g[0], g[1], g[7], aw)}${row(g[2], g[3], g[8], done && !aw)}</div><div class="gside">${live ? `<b class="stat"><span class="ldot"></span>${esc(L.detail)}</b>${L.sit ? `<small>${L.sit.o} out${L.sit.o === 1 ? '' : 's'}${L.sit.on.some(Boolean) ? ' · ' + ['1st','2nd','3rd'].filter((x, i) => L.sit.on[i]).join(', ') : ''}</small>` : ''}` : done ? '<b>Final</b>' : g[10] ? `<b class="stat">${esc(g[10])}</b><small>` : `<b>${esc(showTime(g[9], g[4]))}</b><small>${esc(g[6] ? 'Neutral · ' + p[0] : p.slice(0, 2).join(', '))}</small>`}</div></a>`;
+  return `<a class="gcard${fav ? ' fav' : ''}${live ? ' live' : ''}" href="#game-${sc.date}-${idx}" aria-label="${esc(g[1])} at ${esc(g[3])}, ${done ? 'final' : esc(g[10] || showTime(g[9], g[4]))}"><div class="tms">${row(g[0], g[1], g[7], aw)}${row(g[2], g[3], g[8], done && !aw)}</div><div class="gside">${live ? `<b class="stat"><span class="ldot"></span>${esc(L.detail)}</b>${L.sit ? `<small>${L.sit.o} out${L.sit.o === 1 ? '' : 's'}${L.sit.on.some(Boolean) ? ' · ' + ['1st','2nd','3rd'].filter((x, i) => L.sit.on[i]).join(', ') : ''}</small>` : ''}` : done ? '<b>Final</b>' : g[10] ? `<b class="stat">${esc(g[10])}</b><small>` : `<b>${esc(showTime(g[9], g[4]))}</b><small>${esc(g[13] ? g[13].replace(/^NCAA Baseball Championship - |^Men's College World Series - /, m => /World/.test(m) ? 'College World Series - ' : '') : g[6] ? 'Neutral · ' + p[0] : p.slice(0, 2).join(', '))}</small>`}</div></a>`;
 }
 function scores(){
   document.title = 'CBSBL Scores';
@@ -489,6 +521,7 @@ function scores(){
   const keep = all.filter(g => f === 'Favorites' ? fav(g) : f === 'Top 25' ? (RANK[g[0]] || RANK[g[2]]) : f === 'Live' ? false : CF ? inConf(g) : true).sort((a, b) => fav(b) - fav(a));
   const V = g => view(sel, g), isLive = g => { const v = V(g); return v.L && v.L.state === 'in'; }, isDone = g => { const v = V(g).g; return v[7] !== '' && v[8] !== ''; };
   const keep2 = f === 'Live' ? all.filter(isLive).sort((a, b) => fav(b) - fav(a)) : keep;
+  keep2.sort((x, y) => (x[9] || 9e15) - (y[9] || 9e15));
   const liv = keep2.filter(isLive), fin = keep2.filter(g => !isLive(g) && isDone(g)), up = keep2.filter(g => !isLive(g) && !isDone(g));
   let et = 'No games scheduled', en = 'Pick another day, or open the calendar from either end of the date bar.';
   if (all.length && f === 'Favorites') { et = favs.length ? 'No games for your teams' : 'No favorite teams yet'; en = favs.length ? 'None of your teams play on this day.' : 'Open a team and tap the star next to its name. Its games show here and at the top of Scores.'; }
@@ -589,7 +622,7 @@ function gamePage(date, idx){
     : `<span class="tm">${esc(parkTime(g[9], g[11], g[4]))}</span><small>${g[9] && g[11] ? parkDate(g[9], g[11]) : `${DLS[d.getDay()].slice(0, 3)}, ${MNS[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${d.getFullYear()}`}</small><small style="font-weight:500;color:var(--muted)">${g[6] ? 'Neutral site' : 'at ' + esc(g[3])}</small>`;
   document.title = `${g[1]} at ${g[3]} · CBSBL`;
   app.innerHTML = `<div class="wrap">
-    <div class="gtop"><a href="#scores"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Scores</a><span>${esc([conf, series, tv].filter(Boolean).join(' · '))}</span></div>
+    <div class="gtop"><a href="#scores"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Scores</a><span>${esc([g[13] || conf, g[13] ? '' : series, tv].filter(Boolean).join(' · '))}</span></div>
     <div class="match">${side(ta, g[0], g[1])}<div class="mmid">${mid}</div>${side(th, g[2], g[3])}</div>
     <section class="gpanel"><div class="livebox"><svg width="170" height="145" viewBox="0 0 200 170" role="img" aria-label="${esc(live ? sitWords : done ? 'Game over' : 'Game has not started. Bases empty.')}"><path d="M100 160 L170 90 L100 20 L30 90 Z" fill="#DDF0E2" stroke="#8CC79C" stroke-width="2"/><circle cx="100" cy="92" r="7" fill="#C9A27A"/>${base(sit.on[1], 100, 20)}${base(sit.on[2], 30, 90)}${base(sit.on[0], 170, 90)}<path d="M92 152 h16 v6 l-8 8 l-8 -8 z" fill="#0E1A33"/></svg>
       <div class="cnt"><div><b>B</b>${dots(sit.b, 3, '#157F3D')}</div><div><b>S</b>${dots(sit.s, 2, '#1F4FD1')}</div><div><b>O</b>${dots(sit.o, 2, '#C0261A')}</div><span>${live ? esc(sitWords) : done ? 'Final' : g[10] ? esc(g[10]) : 'Not started · first pitch ' + esc(parkTime(g[9], g[11], g[4]))}</span></div></div>
@@ -614,7 +647,7 @@ function top25(){
     return `<tr><td class="rk">${rk}</td><td class="tn"><a href="#team-${id}"><img src="${t.logo}" alt=""><span>${esc(t.name)}<small>${esc(sub)}</small></span>${isFav(id) ? STAR(16, 'favstar', 'Favorite') : ''}</a></td><td style="font-weight:700">${esc(right)}</td></tr>`; };
   const cn = t => (CONFS.find(c => c[0] === t.conf) || [, ''])[1];
   let body;
-  if (t25view === 'poll') body = `<div class="card"><table class="tbl"><thead><tr><th scope="col">RK</th><th scope="col" class="tn">TEAM</th><th scope="col">${TABLES.pollSeason && TABLES.pollSeason > 2026 ? 'REC' : '2026'}</th></tr></thead><tbody>${TABLES.poll.map((p, i) => { const t = teams.find(x => x.id === p[0]); const mv = +p[2] || 0; return t ? row(i + 1, p[0], p[1], cn(t) + (mv > 0 ? ' · ▲' + mv : mv < 0 ? ' · ▼' + (-mv) : '')) : ''; }).join('')}</tbody></table></div><p class="src">${TABLES.pollTitle ? esc(TABLES.pollTitle) + (TABLES.pollDate ? ', released ' + esc(TABLES.pollDate) : '') + '. Updated every Monday.' : 'Final 2026 D1Baseball Top 25. The 2027 preseason poll replaces it when it\'s released.'}</p>`;
+  if (t25view === 'poll') body = `<div class="card"><table class="tbl"><thead><tr><th scope="col">RK</th><th scope="col" class="tn">TEAM</th><th scope="col">${TABLES.pollSeason && TABLES.pollSeason > 2026 ? 'REC' : '2026'}</th></tr></thead><tbody>${TABLES.poll.map((p, i) => { const t = teams.find(x => x.id === p[0]); const mv = p[2] === 'NR' ? 'NR' : +p[2] || 0; return t ? row(i + 1, p[0], p[1], cn(t) + (mv === 'NR' ? ' · NR' : mv > 0 ? ' · ▲' + mv : mv < 0 ? ' · ▼' + (-mv) : '')) : ''; }).join('')}</tbody></table></div><p class="src">${TABLES.pollTitle ? esc(TABLES.pollTitle) + (TABLES.pollDate ? ', released ' + esc(TABLES.pollDate) : '') + '. Updated every Monday.' : 'Final 2026 D1Baseball Top 25. The 2027 preseason poll replaces it when it\'s released.'}</p>`;
   else body = TABLES.rpi.length ? `<div class="card"><table class="tbl"><thead><tr><th scope="col">RK</th><th scope="col" class="tn">TEAM</th><th scope="col">RPI</th></tr></thead><tbody>${TABLES.rpi.slice(0, 25).map((r, i) => { const t = teams.find(x => x.id === r[0]); return t ? row(i + 1, r[0], r[1].toFixed(4).slice(1), r[2] + '-' + r[3] + ' · ' + cn(t)) : ''; }).join('')}</tbody></table></div><p class="src">Calculated from Division I results through ${esc(TABLES.asOf)}: 25% winning percentage (road wins count more), 50% opponents' winning percentage, 25% opponents' opponents'.</p>`
     : `<div class="empty"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6.5 5.5c2 2 2 11 0 13M17.5 5.5c-2 2-2 11 0 13"/></svg><b>RPI starts once games are played</b><span>The 2027 season opens Friday, Feb. 19. RPI is calculated from real results, so it fills in after the first games are final.</span></div>`;
   app.innerHTML = `<div class="wrap"><div class="ptitle"><h1>Top 25</h1></div><div class="seg2" role="group" aria-label="Rankings"><button data-v="poll" aria-pressed="${t25view === 'poll'}">Poll</button><button data-v="rpi" aria-pressed="${t25view === 'rpi'}">RPI</button></div>${body}</div>`;

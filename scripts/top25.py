@@ -30,13 +30,15 @@ def main(data=None):
         print('Feed still has a 2026 poll (' + date + '); waiting for the 2027 preseason poll'); return
     if T.get('pollDate') == date and T.get('pollTitle') == poll.get('headline'):
         print('Already have', poll.get('headline')); return
+    has_prev = any((x.get('previous') or 0) > 0 for x in poll['ranks'])
     rows, ranks = [], []
     for x in sorted(poll['ranks'], key=lambda x: x.get('current') or 99)[:25]:
         tid = E2O.get(str((x.get('team') or {}).get('id')))
         if not tid:
             print('Unknown team in poll:', (x.get('team') or {}).get('location'), file=sys.stderr); ranks.append(None); continue
         prev, cur = x.get('previous') or 0, x.get('current') or 0
-        rows.append([tid, x.get('recordSummary') or '', (prev - cur) if prev else 0])
+        # moved up/down this many spots; 'NR' = wasn't ranked the week before (not used for the preseason poll)
+        rows.append([tid, x.get('recordSummary') or '', (prev - cur) if prev else ('NR' if has_prev else 0)])
         ranks.append(tid)
     if len(rows) < 20:
         sys.exit('Poll looked incomplete; nothing changed')

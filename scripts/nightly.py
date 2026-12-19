@@ -7,6 +7,10 @@ scoreboard, then updates games.json, schedules.json and tables.json
 import json, os, sys, time, urllib.request
 from collections import defaultdict, Counter
 from datetime import date, datetime, timedelta, timezone
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tz import zone_for, STATE as TZSTATE
+from zoneinfo import ZoneInfo
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
@@ -46,7 +50,16 @@ def parse(events, E2O):
         ids = list(sides)
         name = (st.get('name') or '').upper()
         status = next((v for k, v in STATUS if k in name), '')
-        m[pair(*ids)].append({'id': ev.get('id'), 'state': st.get('state'), 'done': bool(st.get('completed')), 'status': status, 'scores': sides})
+        names = {}; home = None
+        for x in comp:
+            tm = x.get('team') or {}; tid = E2O.get(str(tm.get('id'))) or '?' + str(tm.get('id'))
+            names[tid] = tm.get('location') or tm.get('displayName') or ''
+            if x.get('homeAway') == 'home': home = tid
+        v = c.get('venue') or {}; ad = v.get('address') or {}
+        note = ' '.join((n.get('headline') or '') for n in (c.get('notes') or [])[:1]).strip()
+        m[pair(*ids)].append({'id': ev.get('id'), 'state': st.get('state'), 'done': bool(st.get('completed')), 'status': status, 'scores': sides,
+            'names': names, 'home': home, 'start': c.get('startDate') or ev.get('date'), 'timeValid': c.get('timeValid', True),
+            'neutral': bool(c.get('neutralSite')), 'city': ad.get('city') or '', 'st': ad.get('state') or '', 'venue': v.get('fullName') or '', 'note': note})
     for v in m.values(): v.sort(key=lambda r: int(r['id'] or 0))
     return m
 
@@ -56,7 +69,11 @@ def main(fetch=fetch_day, today=None):
     S = load(P('schedules.json'))
     today = today or datetime.now(timezone(timedelta(hours=-8))).date().isoformat()
     days = sorted(G)
-    need = sorted({shift(d, o) for d in days for o in (-1, 0, 1)})
+    need = {shift(d, o) for d in days for o in (-1, 0, 1)}
+    # postseason (conference tournaments, regionals, super regionals, College World Series) runs into late June
+    end = f"{days[-1][:4]}-06-30"; d = days[0]
+    while d <= end: need.add(d); d = shift(d, 1)
+    need = sorted(need)
     cache = {}
     for d in need:
         ev = fetch(d)
@@ -64,6 +81,8 @@ def main(fetch=fetch_day, today=None):
     print('ESPN days fetched', len(cache), 'of', len(need))
     if len(cache) < len(need) * 0.8:
         sys.exit('ESPN did not answer for enough days; nothing changed')
+    if sum(len(v) for m in cache.values() for v in m.values()) == 0 and sum(1 for d in G for g in G[d] if len(g) > 12 and g[12]) > 100:
+        sys.exit('ESPN returned no games at all; nothing changed')
 
     finals = tracked = changed = 0
     for d in days:
@@ -79,7 +98,9 @@ def main(fetch=fetch_day, today=None):
             while len(g) < 13: g.append(0 if len(g) == 12 else '')
             g[12] = 1 if hit else 0
             if not hit: continue
-            tracked += 1
+            tracked += 1; hit['used'] = True
+            while len(g) < 15: g.append('')
+            if hit.get('note'): g[13] = hit['note']
             if hit['status'] and hit['state'] == 'post':
                 if g[10] != hit['status'] or g[7] != '': changed += 1
                 g[10] = hit['status']; g[7] = g[8] = ''
@@ -100,6 +121,7 @@ def main(fetch=fetch_day, today=None):
                             if (g[7], g[8]) != (a, h): changed += 1
                             g[7], g[8], g[10] = a, h, ''; finals += 1
 
+    added = add_new_games(G, S, cache)
     # Carry results onto each team's schedule (same opponent, within 3 days, in order)
     for tid, sched in S.items():
         taken = set()
@@ -127,7 +149,55 @@ def main(fetch=fetch_day, today=None):
     GJ['days'] = G
     save(P('games.json'), GJ); save(P('schedules.json'), S)
     tables(G)
-    print('tracked', tracked, 'finals', finals, 'changed', changed)
+    print('tracked', tracked, 'finals', finals, 'changed', changed, 'added', added)
+
+ABBR = {'alabama':'AL','alaska':'AK','arizona':'AZ','arkansas':'AR','california':'CA','colorado':'CO','connecticut':'CT','delaware':'DE','district of columbia':'DC','florida':'FL','georgia':'GA','hawaii':'HI','idaho':'ID','illinois':'IL','indiana':'IN','iowa':'IA','kansas':'KS','kentucky':'KY','louisiana':'LA','maine':'ME','maryland':'MD','massachusetts':'MA','michigan':'MI','minnesota':'MN','mississippi':'MS','missouri':'MO','montana':'MT','nebraska':'NE','nevada':'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND','ohio':'OH','oklahoma':'OK','oregon':'OR','pennsylvania':'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD','tennessee':'TN','texas':'TX','utah':'UT','vermont':'VT','virginia':'VA','washington':'WA','west virginia':'WV','wisconsin':'WI','wyoming':'WY'}
+PLACEHOLDER = re.compile(r'tournament|championship|regional|world series|tba|tbd', re.I)
+
+def add_new_games(G, S, cache):
+    """Games ESPN lists that aren't on any schedule yet (conference tournaments, NCAA regionals,
+    super regionals, College World Series) are added to games.json and both teams' schedules."""
+    TM = {t['id']: t for t in load(P('teams.json'))}
+    have = {str(g[14]) for d in G for g in G[d] if len(g) > 14 and g[14]}
+    n = 0
+    for dd, m in cache.items():
+        for lst in m.values():
+            for r in lst:
+                if r.get('used') or str(r['id']) in have: continue
+                ids = list(r['scores'])
+                if not any(i in TM for i in ids): continue
+                if any(re.search(r'\bTBD\b|winner|loser', r['names'].get(i, ''), re.I) for i in ids): continue
+                home = r['home'] or ids[1]; away = [i for i in ids if i != home][0]
+                st = r['st'].strip(); st = ABBR.get(st.lower(), st.upper()[:2] if len(st) == 2 else st)
+                loc = ', '.join([x for x in (r['city'], st, r['venue']) if x])
+                z = zone_for(f"{r['city']}, {st}") or 'America/New_York'
+                try: ts = int(datetime.fromisoformat(r['start'].replace('Z', '+00:00')).timestamp() * 1000)
+                except Exception: ts = None
+                if ts:
+                    lt = datetime.fromtimestamp(ts / 1000, ZoneInfo(z)); day = lt.date().isoformat()
+                    tm = lt.strftime('%I:%M %p').lstrip('0') if r['timeValid'] else 'TBA'
+                else: day, tm = dd, 'TBA'
+                if not r['timeValid']: ts = None
+                nm = lambda i: TM[i]['name'] if i in TM else r['names'].get(i, '')
+                tid = lambda i: i if i in TM else None
+                a_s = h_s = ''
+                if r['done'] and not r['status']:
+                    a_s, h_s = str(r['scores'][away]), str(r['scores'][home])
+                row = [tid(away), nm(away), tid(home), nm(home), tm, loc, 1 if r['neutral'] else 0, a_s, h_s, ts, r['status'] if r['state'] == 'post' else '', z, 1, r['note'], str(r['id'])]
+                # drop placeholder rows ("SEC Tournament", "Big West Championship") for these teams near this date
+                for t in (tid(away), tid(home)):
+                    if not t: continue
+                    for o in range(-4, 5):
+                        k = shift(day, o)
+                        G[k] = [g for g in G.get(k, []) if not (t in (g[0], g[2]) and (g[0] is None or g[2] is None) and PLACEHOLDER.search(g[1] if g[0] is None else g[3]) and not g[12])]
+                    S[t] = [x for x in S.get(t, []) if not (not x[4] and PLACEHOLDER.search(x[3] or '') and abs((date.fromisoformat(x[0]) - date.fromisoformat(day)).days) <= 4)]
+                G.setdefault(day, []).append(row); have.add(str(r['id'])); n += 1
+                for me, op, ha in ((away, home, 'n' if r['neutral'] else 'a'), (home, away, 'n' if r['neutral'] else 'h')):
+                    if me in TM:
+                        S.setdefault(me, []).append([day, tm, ha, nm(op), tid(op), loc, '', ts, '', z])
+                        S[me].sort(key=lambda x: (x[0], x[7] or 9e15))
+    for d in G: G[d].sort(key=lambda g: (g[9] if g[9] else 9e15, g[3] or ''))
+    return n
 
 def tables(G):
     T = load(P('teams.json')); TM = {t['id']: t for t in T}
