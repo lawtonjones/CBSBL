@@ -178,9 +178,9 @@ a,button{touch-action:manipulation}
 .daybar>button{flex:0 0 calc((100% - 40px)/5);scroll-snap-align:start;min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0;font:inherit}
 .daybar .dw{font-size:11px;font-weight:500}.daybar .dn{font-size:18px;font-weight:700}
 .daybar .dot{width:5px;height:5px;border-radius:50%;background:transparent}
-.daybar .has .dot{background:var(--blue)}
+.daybar .dotted .dot{background:var(--blue)}
 .daybar .none{color:var(--muted)}
-.daybar [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.daybar [aria-pressed=true] .dot{background:#fff}
+.daybar [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.daybar [aria-pressed=true].dotted .dot{background:#fff}
 .daybar .cal{background:var(--chip);border-color:light-dark(#B9C8F2,#2E4A99);color:var(--blue);font-size:10px;font-weight:600}
 .chipsrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -16px 6px;padding:2px 16px;scroll-padding:0 16px}
 .chipsrow::-webkit-scrollbar{display:none}
@@ -219,10 +219,11 @@ a,button{touch-action:manipulation}
 .calgrid .wd{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0}
 .calgrid button{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
 .calgrid button .dot{width:4px;height:4px;border-radius:50%}
-.calgrid button.has .dot{background:var(--blue)}
+.calgrid button.dotted .dot{background:var(--blue)}
 .calgrid button.none{color:var(--muted)}
 .calgrid button.today{border-color:var(--blue)}
-.calgrid button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.calgrid button[aria-pressed=true] .dot{background:#fff}
+.calfoot .caltoday{height:44px;padding:0 18px;border-radius:10px;border:1px solid light-dark(#B9C8F2,#2E4A99);background:var(--chip);color:var(--blue);font:700 14px Inter,sans-serif;cursor:pointer}
+.calgrid button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.calgrid button[aria-pressed=true].dotted .dot{background:#fff}
 .calfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
 .calfoot button{width:auto;padding:0 18px;background:var(--blue);color:#fff;border:0;font:700 14px Inter,sans-serif}
 .gtop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 4px}
@@ -625,7 +626,7 @@ function scores(){
   const sel = sc.date, sd = pd(sel), ws = wkStart(sel), t = todayStr(), f = sc.filter;
   const mobTop = `<div class="mobtop"><img src="logo.png" alt="CBSBL"><span>2027 SEASON</span></div>`;
   const days = [0,1,2,3,4,5,6].map(i => { const d = new Date(ws); d.setDate(ws.getDate() + i); const s = iso(d), n = LIVE.day[s] ? (GAMES[s] || []).filter(g => liveOf(s, g)).length : (GAMES[s] || []).filter(g => g[12]).length;
-    return `<button data-day="${s}" aria-pressed="${s === sel}" class="${n ? 'has' : 'none'}" aria-label="${DLS[d.getDay()]} ${MNS[d.getMonth()]} ${d.getDate()}, ${n ? n + ' games' : 'no games'}"><span class="dw">${DLS[d.getDay()].slice(0, 3).toUpperCase()}</span><span class="dn">${d.getDate()}</span><span class="dot"></span></button>`; }).join('');
+    return `<button data-day="${s}" aria-pressed="${s === sel}" class="${n ? 'has' : 'none'}${s === t || (n && s < t) ? ' dotted' : ''}" aria-label="${DLS[d.getDay()]} ${MNS[d.getMonth()]} ${d.getDate()}, ${n ? n + ' games' : 'no games'}"><span class="dw">${DLS[d.getDay()].slice(0, 3).toUpperCase()}</span><span class="dn">${d.getDate()}</span><span class="dot"></span></button>`; }).join('');
   const calBtn = (dir) => `<button class="cal" data-cal="1" aria-label="${dir < 0 ? 'Earlier' : 'Later'} dates: open calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="${dir < 0 ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'}"/></svg>Calendar</button>`;
   // Only games ESPN tracks live are shown. If ESPN can't be reached (e.g. inside Claude), show the full schedule.
   // Until ESPN answers (or where it can't be reached), use the saved list of games ESPN covers (g[12])
@@ -666,8 +667,8 @@ function calHTML(){
   const cy = sc.cy, cm = sc.cm, first = new Date(cy, cm, 1), nd = new Date(cy, cm + 1, 0).getDate(), t = todayStr();
   let cells = ['S','M','T','W','T','F','S'].map(w => `<span class="wd">${w}</span>`).join('') + '<span></span>'.repeat(first.getDay());
   for (let d = 1; d <= nd; d++) { const s = iso(new Date(cy, cm, d)), n = (GAMES[s] || []).length;
-    cells += `<button data-pick="${s}" aria-pressed="${s === sc.date}" class="${n ? 'has' : 'none'}${s === t ? ' today' : ''}" aria-label="${MNS[cm]} ${d}${n ? ', ' + n + ' games' : ''}"><span>${d}</span><span class="dot"></span></button>`; }
-  return `<div class="calwrap" data-calbg="1"><div class="calbox" role="dialog" aria-modal="true" aria-label="Pick a date"><div class="calhd"><button data-mon="-1" aria-label="Previous month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${MNS[cm]} ${cy}</h2><button data-mon="1" aria-label="Next month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="calgrid">${cells}</div><div class="calfoot"><span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin-right:6px"></span>Games scheduled</span><button id="calclose" data-close="1">Done</button></div></div></div>`;
+    cells += `<button data-pick="${s}" aria-pressed="${s === sc.date}" class="${n ? 'has' : 'none'}${s === t ? ' today' : ''}${s === t || (n && s < t) ? ' dotted' : ''}" aria-label="${MNS[cm]} ${d}${n ? ', ' + n + ' games' : ''}"><span>${d}</span><span class="dot"></span></button>`; }
+  return `<div class="calwrap" data-calbg="1"><div class="calbox" role="dialog" aria-modal="true" aria-label="Pick a date"><div class="calhd"><button data-mon="-1" aria-label="Previous month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${MNS[cm]} ${cy}</h2><button data-mon="1" aria-label="Next month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="calgrid">${cells}</div><div class="calfoot"><button class="caltoday" data-today="1">Today</button><button id="calclose" data-close="1">Done</button></div></div></div>`;
 }
 app.addEventListener('click', e => {
   if (!/^#scores|^$/.test(location.hash) && location.hash !== '') return;
@@ -676,6 +677,7 @@ app.addEventListener('click', e => {
   else if (b.dataset.filter) { sc.filter = b.dataset.filter; scores(); }
   else if (b.dataset.cal) { const d = pd(sc.date); sc.cy = d.getFullYear(); sc.cm = d.getMonth(); sc.cal = true; scores(); }
   else if (b.dataset.mon) { sc.cm += +b.dataset.mon; if (sc.cm < 0) { sc.cm = 11; sc.cy--; } if (sc.cm > 11) { sc.cm = 0; sc.cy++; } scores(); }
+  else if (b.dataset.today) { const d = new Date(); sc.date = todayStr(); sc.cy = d.getFullYear(); sc.cm = d.getMonth(); sc.cal = false; scores(); }
   else if (b.dataset.pick) { sc.date = b.dataset.pick; sc.cal = false; scores(); }
   else if (b.dataset.close || (b.dataset.calbg && e.target === b)) { sc.cal = false; scores(); }
 });
@@ -823,7 +825,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219174216';
+const BUILD = '20261219175504';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fetch('schedules.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), fetch('games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ days: {}, ranks: [] })), fetch('tables.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null)]).then(([d, s, g, tb]) => {
   teams = d; SCHED = s; GAMES = g.days;
