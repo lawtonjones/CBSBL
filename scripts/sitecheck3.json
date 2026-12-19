@@ -1,0 +1,1118 @@
+{
+ "lmu": {
+  "site": "lmulions.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/lmulions/stats/season/614648",
+    "status": 200,
+    "final": "https://wmt.games/lmulions/stats/season/614648",
+    "size": 110673,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://lmulions.com/boxscore/1",
+    "status": 200,
+    "final": "https://lmulions.com/boxscore/1",
+    "size": 274663,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 83,
+    "api": [],
+    "box": [
+     "/boxscore/1"
+    ]
+   }
+  ]
+ },
+ "lr": {
+  "site": "lrtrojans.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/lrtrojans/stats/season/614856",
+    "status": 200,
+    "final": "https://wmt.games/lrtrojans/stats/season/614856",
+    "size": 111874,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://wmt.games/lrtrojans/stats/season/630984",
+    "status": 200,
+    "final": "https://wmt.games/lrtrojans/stats/season/630984",
+    "size": 107687,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 5,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://lrtrojans.com/boxscore/1",
+    "status": 200,
+    "final": "https://lrtrojans.com/boxscore/1",
+    "size": 307257,
+    "AB": false,
+    "ERA": false,
+    "IP": true,
+    "names": 75,
+    "api": [],
+    "box": [
+     "/boxscore/1"
+    ]
+   }
+  ]
+ },
+ "miz": {
+  "site": "mutigers.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/mutigers/stats/season/614669",
+    "status": 200,
+    "final": "https://wmt.games/mutigers/stats/season/614669",
+    "size": 111742,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://mutigers.com/boxscore/1",
+    "status": 200,
+    "final": "https://mutigers.com/boxscore/1",
+    "size": 330893,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 50,
+    "api": [],
+    "box": [
+     "/boxscore/1"
+    ]
+   }
+  ]
+ },
+ "nu": {
+  "site": "nusports.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/nusports/stats/season/614697",
+    "status": 200,
+    "final": "https://wmt.games/nusports/stats/season/614697",
+    "size": 112429,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://nusports.com/boxscore/1",
+    "status": 200,
+    "final": "https://nusports.com/boxscore/1",
+    "size": 350210,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 61,
+    "api": [],
+    "box": [
+     "/boxscore/1"
+    ]
+   }
+  ]
+ },
+ "tamu": {
+  "site": "12thman.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/texas/stats/season/614788",
+    "status": 200,
+    "final": "https://wmt.games/texas/stats/season/614788",
+    "size": 112842,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   }
+  ]
+ },
+ "ucla": {
+  "site": "uclabruins.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/ucla/stats/season/614575",
+    "status": 200,
+    "final": "https://wmt.games/ucla/stats/season/614575",
+    "size": 103367,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://uclabruins.com/boxscore/10",
+    "status": 200,
+    "final": "https://uclabruins.com/boxscore/10",
+    "size": 413599,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 61,
+    "api": [],
+    "box": [
+     "/boxscore/10"
+    ]
+   }
+  ]
+ },
+ "wsu": {
+  "site": "wsucougars.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/wsucougars/stats/season/614810",
+    "status": 200,
+    "final": "https://wmt.games/wsucougars/stats/season/614810",
+    "size": 108604,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://wsucougars.com/boxscore/1",
+    "status": 200,
+    "final": "https://wsucougars.com/boxscore/1",
+    "size": 343152,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 55,
+    "api": [],
+    "box": [
+     "/boxscore/1"
+    ]
+   }
+  ]
+ },
+ "ark": {
+  "site": "arkansasrazorbacks.com",
+  "tries": [
+   {
+    "url": "https://arkansasrazorbacks.com/sports/baseball/stats/season/2026-2026",
+    "status": 404,
+    "final": "https://arkansasrazorbacks.com/sports/baseball/stats/season/2026-2026",
+    "size": 0
+   },
+   {
+    "url": "https://arkansasrazorbacks.com/sport/m-basebl/stats/",
+    "status": 200,
+    "final": "https://arkansasrazorbacks.com/sports/m-basebl/stats",
+    "size": 328863,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 109,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://arkansasrazorbacks.com/sports/m-basebl/stats/2025-26/",
+    "status": 404,
+    "final": "https://arkansasrazorbacks.com/sports/m-basebl/stats/2025-26/",
+    "size": 0
+   },
+   {
+    "url": "https://arkansasrazorbacks.com/sports/baseball/schedule",
+    "status": 404,
+    "final": "https://arkansasrazorbacks.com/sports/baseball/schedule",
+    "size": 0
+   },
+   {
+    "url": "https://arkansasrazorbacks.com/sports/baseball/stats/season/2026/",
+    "status": 404,
+    "final": "https://arkansasrazorbacks.com/sports/baseball/stats/season/2026/",
+    "size": 0
+   }
+  ]
+ },
+ "asu": {
+  "site": "thesundevils.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/sundevils/stats/season/614853",
+    "status": 200,
+    "final": "https://wmt.games/sundevils/stats/season/614853",
+    "size": 110554,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://thesundevils.com/boxscore/18474",
+    "status": 200,
+    "final": "https://thesundevils.com/boxscore/18474",
+    "size": 434714,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 59,
+    "api": [],
+    "box": [
+     "/boxscore/18474"
+    ]
+   }
+  ]
+ },
+ "aub": {
+  "site": "auburntigers.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/auburn/stats/season/614857",
+    "status": 200,
+    "final": "https://wmt.games/auburn/stats/season/614857",
+    "size": 111255,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://auburntigers.com/boxscore/30294",
+    "status": 200,
+    "final": "https://auburntigers.com/boxscore/30294",
+    "size": 362237,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 58,
+    "api": [],
+    "box": [
+     "/boxscore/30294"
+    ]
+   }
+  ]
+ },
+ "byu": {
+  "site": "byucougars.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/byucougars/stats/season/614867",
+    "status": 200,
+    "final": "https://wmt.games/byucougars/stats/season/614867",
+    "size": 102234,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://byucougars.com/boxscore/24421",
+    "status": 200,
+    "final": "https://byucougars.com/boxscore/24421",
+    "size": 491146,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 77,
+    "api": [],
+    "box": [
+     "/boxscore/24421"
+    ]
+   }
+  ]
+ },
+ "cin": {
+  "site": "gobearcats.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/gobearcats/stats/season/614582",
+    "status": 200,
+    "final": "https://wmt.games/gobearcats/stats/season/614582",
+    "size": 102181,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://wmt.games/gobearcats/stats/season/630710",
+    "status": 200,
+    "final": "https://wmt.games/gobearcats/stats/season/630710",
+    "size": 59830,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 5,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://gobearcats.com/boxscore/11811",
+    "status": 200,
+    "final": "https://gobearcats.com/boxscore/11811",
+    "size": 362397,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 80,
+    "api": [],
+    "box": [
+     "/boxscore/11811"
+    ]
+   }
+  ]
+ },
+ "clem": {
+  "site": "clemsontigers.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/clemson/stats/season/614584",
+    "status": 200,
+    "final": "https://wmt.games/clemson/stats/season/614584",
+    "size": 105104,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   }
+  ]
+ },
+ "gt": {
+  "site": "ramblinwreck.com",
+  "tries": [
+   {
+    "url": "https://ramblinwreck.com/sports/baseball/stats/season/2026-2026",
+    "status": 404,
+    "final": "https://ramblinwreck.com/sports/baseball/stats/season/2026-2026",
+    "size": 0
+   },
+   {
+    "url": "https://ramblinwreck.com/sport/m-basebl/stats/",
+    "status": 404,
+    "final": "https://ramblinwreck.com/sport/m-basebl/stats/",
+    "size": 0
+   },
+   {
+    "url": "https://ramblinwreck.com/sports/m-basebl/stats/2025-26/",
+    "status": 404,
+    "final": "https://ramblinwreck.com/sports/m-basebl/stats/2025-26/",
+    "size": 0
+   },
+   {
+    "url": "https://ramblinwreck.com/sports/baseball/schedule",
+    "status": 404,
+    "final": "https://ramblinwreck.com/sports/baseball/schedule",
+    "size": 0
+   },
+   {
+    "url": "https://ramblinwreck.com/sports/baseball/stats/season/2026/",
+    "status": 404,
+    "final": "https://ramblinwreck.com/sports/baseball/stats/season/2026/",
+    "size": 0
+   }
+  ]
+ },
+ "iowa": {
+  "site": "hawkeyesports.com",
+  "tries": [
+   {
+    "url": "https://hawkeyesports.com/sports/baseball/stats/season/2026-2026",
+    "status": 404,
+    "final": "https://hawkeyesports.com/sports/baseball/stats/season/2026-2026",
+    "size": 0
+   },
+   {
+    "url": "https://hawkeyesports.com/sport/m-basebl/stats/",
+    "status": 404,
+    "final": "https://hawkeyesports.com/sport/m-basebl/stats/",
+    "size": 0
+   },
+   {
+    "url": "https://hawkeyesports.com/sports/m-basebl/stats/2025-26/",
+    "status": 404,
+    "final": "https://hawkeyesports.com/sports/m-basebl/stats/2025-26/",
+    "size": 0
+   },
+   {
+    "url": "https://hawkeyesports.com/sports/baseball/schedule",
+    "status": 200,
+    "final": "https://hawkeyesports.com/sports/baseball/schedule",
+    "size": 1240778,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 144,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://hawkeyesports.com/sports/baseball/stats/season/2026/",
+    "status": 404,
+    "final": "https://hawkeyesports.com/sports/baseball/stats/season/2026/",
+    "size": 0
+   }
+  ]
+ },
+ "lsu": {
+  "site": "lsusports.net",
+  "tries": [
+   {
+    "url": "https://lsusports.net/sports/baseball/stats/season/2026-2026",
+    "status": 404,
+    "final": "https://lsusports.net/sports/baseball/stats/season/2026-2026",
+    "size": 0
+   },
+   {
+    "url": "https://lsusports.net/sport/m-basebl/stats/",
+    "status": 404,
+    "final": "https://lsusports.net/sport/m-basebl/stats/",
+    "size": 0
+   },
+   {
+    "url": "https://lsusports.net/sports/m-basebl/stats/2025-26/",
+    "status": 404,
+    "final": "https://lsusports.net/sports/m-basebl/stats/2025-26/",
+    "size": 0
+   },
+   {
+    "url": "https://lsusports.net/sports/baseball/schedule",
+    "status": 200,
+    "final": "https://lsusports.net/sports/bsb/schedule",
+    "size": 1205820,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 67,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://lsusports.net/sports/baseball/stats/season/2026/",
+    "status": 404,
+    "final": "https://lsusports.net/sports/baseball/stats/season/2026/",
+    "size": 0
+   }
+  ]
+ },
+ "mia": {
+  "site": "miamihurricanes.com",
+  "tries": [
+   {
+    "url": "https://miamihurricanes.com/sports/baseball/stats/season/2026-2026",
+    "status": 404,
+    "final": "https://miamihurricanes.com/sports/baseball/stats/season/2026-2026",
+    "size": 0
+   },
+   {
+    "url": "https://miamihurricanes.com/sport/m-basebl/stats/",
+    "status": 404,
+    "final": "https://miamihurricanes.com/sport/m-basebl/stats/",
+    "size": 0
+   },
+   {
+    "url": "https://miamihurricanes.com/sports/m-basebl/stats/2025-26/",
+    "status": 404,
+    "final": "https://miamihurricanes.com/sports/m-basebl/stats/2025-26/",
+    "size": 0
+   },
+   {
+    "url": "https://miamihurricanes.com/sports/baseball/schedule",
+    "status": 200,
+    "final": "https://miamihurricanes.com/sports/baseball/schedule",
+    "size": 808402,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 78,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://miamihurricanes.com/sports/baseball/stats/season/2026/",
+    "status": 404,
+    "final": "https://miamihurricanes.com/sports/baseball/stats/season/2026/",
+    "size": 0
+   }
+  ]
+ },
+ "nd": {
+  "site": "fightingirish.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/und/stats/season/614698",
+    "status": 200,
+    "final": "https://wmt.games/und/stats/season/614698",
+    "size": 108913,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   }
+  ]
+ },
+ "neb": {
+  "site": "huskers.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/huskers/stats/season/614773",
+    "status": 200,
+    "final": "https://wmt.games/huskers/stats/season/614773",
+    "size": 110600,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://huskers.com/boxscore/24200",
+    "status": 200,
+    "final": "https://huskers.com/boxscore/24200",
+    "size": 606810,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 76,
+    "api": [],
+    "box": [
+     "/boxscore/24200"
+    ]
+   }
+  ]
+ },
+ "odu": {
+  "site": "odusports.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/odu/stats/season/614703",
+    "status": 200,
+    "final": "https://wmt.games/odu/stats/season/614703",
+    "size": 105287,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://odusports.com/boxscore/14634",
+    "status": 200,
+    "final": "https://odusports.com/boxscore/14634",
+    "size": 280068,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 57,
+    "api": [],
+    "box": [
+     "/boxscore/14634"
+    ]
+   }
+  ]
+ },
+ "psu": {
+  "site": "gopsusports.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/gopsusports/stats/season/614708",
+    "status": 200,
+    "final": "https://wmt.games/gopsusports/stats/season/614708",
+    "size": 99719,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://gopsusports.com/boxscore/18081",
+    "status": 200,
+    "final": "https://gopsusports.com/boxscore/18081",
+    "size": 434486,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 87,
+    "api": [],
+    "box": [
+     "/boxscore/18081"
+    ]
+   }
+  ]
+ },
+ "pur": {
+  "site": "purduesports.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/purdueboilermakers/stats/season/614714",
+    "status": 200,
+    "final": "https://wmt.games/purdueboilermakers/stats/season/614714",
+    "size": 110716,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://purduesports.com/boxscore/16043",
+    "status": 200,
+    "final": "https://purduesports.com/boxscore/16043",
+    "size": 385850,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 56,
+    "api": [],
+    "box": [
+     "/boxscore/16043"
+    ]
+   }
+  ]
+ },
+ "sc": {
+  "site": "gamecocksonline.com",
+  "tries": []
+ },
+ "sdsu": {
+  "site": "goaztecs.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/sandiegostate/stats/season/614730",
+    "status": 200,
+    "final": "https://wmt.games/sandiegostate/stats/season/614730",
+    "size": 100300,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://goaztecs.com/boxscore/16868",
+    "status": 200,
+    "final": "https://goaztecs.com/boxscore/16868",
+    "size": 377177,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 65,
+    "api": [],
+    "box": [
+     "/boxscore/16868"
+    ]
+   }
+  ]
+ },
+ "sea": {
+  "site": "goseattleu.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/goseattleu/stats/season/614833",
+    "status": 200,
+    "final": "https://wmt.games/goseattleu/stats/season/614833",
+    "size": 102130,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://wmt.games/goseattleu/stats/season/630961",
+    "status": 200,
+    "final": "https://wmt.games/goseattleu/stats/season/630961",
+    "size": 69236,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 5,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://goseattleu.com/boxscore/8379",
+    "status": 200,
+    "final": "https://goseattleu.com/boxscore/8379",
+    "size": 353686,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 78,
+    "api": [],
+    "box": [
+     "/boxscore/8379"
+    ]
+   }
+  ]
+ },
+ "sjsu": {
+  "site": "sjsuspartans.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/sanjosestate/stats/season/614733",
+    "status": 200,
+    "final": "https://wmt.games/sanjosestate/stats/season/614733",
+    "size": 109465,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://sjsuspartans.com/boxscore/8279",
+    "status": 200,
+    "final": "https://sjsuspartans.com/boxscore/8279",
+    "size": 368106,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 63,
+    "api": [],
+    "box": [
+     "/boxscore/8279"
+    ]
+   }
+  ]
+ },
+ "stan": {
+  "site": "gostanford.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/stanford/stats/season/614749",
+    "status": 200,
+    "final": "https://wmt.games/stanford/stats/season/614749",
+    "size": 111454,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://wmt.games/stanford/stats/season/630877",
+    "status": 200,
+    "final": "https://wmt.games/stanford/stats/season/630877",
+    "size": 62513,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 5,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://gostanford.com/boxscore/26537",
+    "status": 200,
+    "final": "https://gostanford.com/boxscore/26537",
+    "size": 493946,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 82,
+    "api": [],
+    "box": [
+     "/boxscore/26537"
+    ]
+   }
+  ]
+ },
+ "ucf": {
+  "site": "ucfknights.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/ucfknights/stats/season/614580",
+    "status": 200,
+    "final": "https://wmt.games/ucfknights/stats/season/614580",
+    "size": 112283,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://wmt.games/ucfknights/stats/season/630708",
+    "status": 200,
+    "final": "https://wmt.games/ucfknights/stats/season/630708",
+    "size": 117411,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 5,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://ucfknights.com/boxscore/11498",
+    "status": 200,
+    "final": "https://ucfknights.com/boxscore/11498",
+    "size": 339739,
+    "AB": false,
+    "ERA": false,
+    "IP": true,
+    "names": 51,
+    "api": [],
+    "box": [
+     "/boxscore/11498"
+    ]
+   }
+  ]
+ },
+ "uk": {
+  "site": "ukathletics.com",
+  "tries": []
+ },
+ "unm": {
+  "site": "golobos.com",
+  "tries": [
+   {
+    "url": "https://golobos.com/sports/baseball/stats/season/2026-2026",
+    "status": 404,
+    "final": "https://golobos.com/sports/baseball/stats/season/2026-2026",
+    "size": 0
+   },
+   {
+    "url": "https://golobos.com/sport/m-basebl/stats/",
+    "status": 404,
+    "final": "https://golobos.com/sport/m-basebl/stats/",
+    "size": 0
+   },
+   {
+    "url": "https://golobos.com/sports/m-basebl/stats/2025-26/",
+    "status": 404,
+    "final": "https://golobos.com/sports/m-basebl/stats/2025-26/",
+    "size": 0
+   },
+   {
+    "url": "https://golobos.com/sports/baseball/schedule",
+    "status": 200,
+    "final": "https://golobos.com/sports/baseball/schedule",
+    "size": 634528,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 63,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://golobos.com/sports/baseball/stats/season/2026/",
+    "status": 404,
+    "final": "https://golobos.com/sports/baseball/stats/season/2026/",
+    "size": 0
+   }
+  ]
+ },
+ "utsa": {
+  "site": "goutsa.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/goutsa/stats/season/614794",
+    "status": 200,
+    "final": "https://wmt.games/goutsa/stats/season/614794",
+    "size": 105657,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://goutsa.com/boxscore/7635",
+    "status": 200,
+    "final": "https://goutsa.com/boxscore/7635",
+    "size": 335427,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 53,
+    "api": [],
+    "box": [
+     "/boxscore/7635"
+    ]
+   }
+  ]
+ },
+ "uva": {
+  "site": "virginiasports.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/virginia/stats/season/630935",
+    "status": 200,
+    "final": "https://wmt.games/virginia/stats/season/630935",
+    "size": 117278,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 5,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://virginiasports.com/sports/baseball/stats/season/2026-2026",
+    "status": 404,
+    "final": "https://virginiasports.com/sports/baseball/stats/season/2026-2026",
+    "size": 0
+   },
+   {
+    "url": "https://virginiasports.com/sport/m-basebl/stats/",
+    "status": 404,
+    "final": "https://virginiasports.com/sport/m-basebl/stats/",
+    "size": 0
+   },
+   {
+    "url": "https://virginiasports.com/sports/m-basebl/stats/2025-26/",
+    "status": 404,
+    "final": "https://virginiasports.com/sports/m-basebl/stats/2025-26/",
+    "size": 0
+   },
+   {
+    "url": "https://virginiasports.com/sports/baseball/schedule",
+    "status": 200,
+    "final": "https://virginiasports.com/sports/baseball/schedule",
+    "size": 748548,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 101,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://virginiasports.com/sports/baseball/stats/season/2026/",
+    "status": 404,
+    "final": "https://virginiasports.com/sports/baseball/stats/season/2026/",
+    "size": 0
+   }
+  ]
+ },
+ "van": {
+  "site": "vucommodores.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/vucommodores/stats/season/614802",
+    "status": 200,
+    "final": "https://wmt.games/vucommodores/stats/season/614802",
+    "size": 109610,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://vucommodores.com/sports/baseball/stats/season/2026-2026",
+    "status": 404,
+    "final": "https://vucommodores.com/sports/baseball/stats/season/2026-2026",
+    "size": 0
+   },
+   {
+    "url": "https://vucommodores.com/sport/m-basebl/stats/",
+    "status": 404,
+    "final": "https://vucommodores.com/sport/m-basebl/stats/",
+    "size": 0
+   },
+   {
+    "url": "https://vucommodores.com/sports/m-basebl/stats/2025-26/",
+    "status": 404,
+    "final": "https://vucommodores.com/sports/m-basebl/stats/2025-26/",
+    "size": 0
+   },
+   {
+    "url": "https://vucommodores.com/sports/baseball/schedule",
+    "status": 200,
+    "final": "https://vucommodores.com/sports/baseball/schedule",
+    "size": 867385,
+    "AB": false,
+    "ERA": false,
+    "IP": false,
+    "names": 64,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://vucommodores.com/sports/baseball/stats/season/2026/",
+    "status": 404,
+    "final": "https://vucommodores.com/sports/baseball/stats/season/2026/",
+    "size": 0
+   }
+  ]
+ },
+ "vt": {
+  "site": "hokiesports.com",
+  "tries": [
+   {
+    "url": "https://wmt.games/virginiatech/stats/season/614806",
+    "status": 200,
+    "final": "https://wmt.games/virginiatech/stats/season/614806",
+    "size": 105728,
+    "AB": true,
+    "ERA": false,
+    "IP": false,
+    "names": 6,
+    "api": [],
+    "box": []
+   },
+   {
+    "url": "https://hokiesports.com/boxscore/22592",
+    "status": 200,
+    "final": "https://hokiesports.com/boxscore/22592",
+    "size": 381292,
+    "AB": false,
+    "ERA": false,
+    "IP": true,
+    "names": 55,
+    "api": [],
+    "box": [
+     "/boxscore/22592"
+    ]
+   }
+  ]
+ }
+}
