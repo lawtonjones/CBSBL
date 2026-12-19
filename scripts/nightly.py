@@ -84,7 +84,7 @@ def main(fetch=fetch_day, today=None):
     if sum(len(v) for m in cache.values() for v in m.values()) == 0 and sum(1 for d in G for g in G[d] if len(g) > 12 and g[12]) > 100:
         sys.exit('ESPN returned no games at all; nothing changed')
 
-    finals = tracked = changed = 0
+    finals = tracked = changed = retimed = 0
     for d in days:
         used = Counter()
         for g in G[d]:
@@ -101,6 +101,16 @@ def main(fetch=fetch_day, today=None):
             tracked += 1; hit['used'] = True
             while len(g) < 15: g.append('')
             if hit.get('note'): g[13] = hit['note']
+            # start time set or changed by the school (only when it stays on the same day)
+            if hit.get('timeValid') and hit.get('start') and not hit['done']:
+                try:
+                    ts = int(datetime.fromisoformat(hit['start'].replace('Z', '+00:00')).timestamp() * 1000)
+                    z = g[11] or zone_for(g[5]) or 'America/New_York'
+                    lt = datetime.fromtimestamp(ts / 1000, ZoneInfo(z))
+                    if ts != g[9] and lt.date().isoformat() == d:
+                        g[9] = ts; g[4] = lt.strftime('%I:%M %p').lstrip('0'); g[11] = z; retimed += 1
+                except Exception:
+                    pass
             if hit['status'] and hit['state'] == 'post':
                 if g[10] != hit['status'] or g[7] != '': changed += 1
                 g[10] = hit['status']; g[7] = g[8] = ''
@@ -122,6 +132,7 @@ def main(fetch=fetch_day, today=None):
                             g[7], g[8], g[10] = a, h, ''; finals += 1
 
     added = add_new_games(G, S, cache)
+    filled = fill_unposted(G, S)
     # Carry results onto each team's schedule (same opponent, within 3 days, in order)
     for tid, sched in S.items():
         taken = set()
@@ -140,6 +151,7 @@ def main(fetch=fetch_day, today=None):
             if not best: continue
             taken.add(best[:2]); g = best[2]
             while len(x) < 10: x.append('')
+            if g[9] and x[7] != g[9] and best[0] == x[0]: x[1], x[7] = g[4], g[9]
             if g[10]: x[8] = g[10]; continue
             if g[7] == '' or g[8] == '': continue
             me, them = (g[7], g[8]) if g[0] == tid else (g[8], g[7])
@@ -149,7 +161,9 @@ def main(fetch=fetch_day, today=None):
     GJ['days'] = G
     save(P('games.json'), GJ); save(P('schedules.json'), S)
     tables(G)
-    print('tracked', tracked, 'finals', finals, 'changed', changed, 'added', added)
+    wrap = season_wrap(G, today)
+    if wrap: print('Season wrap-up:', wrap)
+    print('tracked', tracked, 'finals', finals, 'changed', changed, 'retimed', retimed, 'added', added, 'filled', filled)
 
 ABBR = {'alabama':'AL','alaska':'AK','arizona':'AZ','arkansas':'AR','california':'CA','colorado':'CO','connecticut':'CT','delaware':'DE','district of columbia':'DC','florida':'FL','georgia':'GA','hawaii':'HI','idaho':'ID','illinois':'IL','indiana':'IN','iowa':'IA','kansas':'KS','kentucky':'KY','louisiana':'LA','maine':'ME','maryland':'MD','massachusetts':'MA','michigan':'MI','minnesota':'MN','mississippi':'MS','missouri':'MO','montana':'MT','nebraska':'NE','nevada':'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND','ohio':'OH','oklahoma':'OK','oregon':'OR','pennsylvania':'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD','tennessee':'TN','texas':'TX','utah':'UT','vermont':'VT','virginia':'VA','washington':'WA','west virginia':'WV','wisconsin':'WI','wyoming':'WY'}
 PLACEHOLDER = re.compile(r'tournament|championship|regional|world series|tba|tbd', re.I)
@@ -199,6 +213,63 @@ def add_new_games(G, S, cache):
     for d in G: G[d].sort(key=lambda g: (g[9] if g[9] else 9e15, g[3] or ''))
     return n
 
+def fill_unposted(G, S):
+    """A team that hasn't posted its schedule gets one built from its opponents' schedules and ESPN.
+    Entries made this way are marked 'auto' and are rebuilt each night until the school posts."""
+    TM = {t['id']: t for t in load(P('teams.json'))}
+    n = 0
+    for tid in TM:
+        own = [x for x in S.get(tid, []) if not (len(x) > 10 and x[10] == 'auto')]
+        if own: continue
+        rows = []
+        for d in sorted(G):
+            for g in G[d]:
+                if tid not in (g[0], g[2]): continue
+                home = g[2] == tid
+                rows.append([d, g[4], 'n' if g[6] else ('h' if home else 'a'), g[1] if home else g[3], g[0] if home else g[2], g[5], '', g[9], '', g[11] if len(g) > 11 else '', 'auto'])
+        S[tid] = rows; n += len(rows)
+    return n
+
+def season_wrap(G, today):
+    """The day after the College World Series ends, add the season to every team's program accomplishments."""
+    year = int(sorted(G)[0][:4])
+    state = load(P('scripts', 'state.json')) if os.path.exists(P('scripts', 'state.json')) else {}
+    if year in state.get('accolades', []): return None
+    finals = [(d, g) for d in sorted(G) for g in G[d] if len(g) > 13 and re.search(r'College World Series (Championship )?Finals?\b', g[13] or '', re.I) and g[7] != '' and g[8] != '']
+    wins = Counter()
+    for d, g in finals: wins[g[0] if int(g[7]) > int(g[8]) else g[2]] += 1
+    champ = next((t for t, w in wins.items() if w >= 2), None)
+    if not champ or today <= finals[-1][0]: return None
+    T = load(P('teams.json')); TM = {t['id']: t for t in T}
+    def note_teams(pat):
+        out = set()
+        for d in G:
+            for g in G[d]:
+                if len(g) > 13 and re.search(pat, g[13] or '', re.I):
+                    out.update(i for i in (g[0], g[2]) if i in TM)
+        return out
+    def add(field, tid):
+        v = TM[tid][field]
+        if isinstance(v, list) and len(v) == 2 and isinstance(v[0], int):
+            if v[1] is not None and year not in v[1]: v[1].append(year); v[0] += 1
+            elif v[1] is None: v[0] += 1
+    cws = note_teams(r'College World Series')
+    ncaa = note_teams(r'NCAA Baseball Championship|College World Series')
+    for t in cws: add('cws', t)
+    for t in ncaa: add('ncaa', t)
+    if year not in TM[champ]['nat']: TM[champ]['nat'].append(year)
+    # conference regular-season champions (co-champions on a tie) from the final standings
+    st = load(P('tables.json')).get('standings', {})
+    champs = []
+    for c, v in st.items():
+        if v.get('season') != year or not v.get('rows'): continue
+        top = v['rows'][0]
+        for r in v['rows']:
+            if r[1] + r[2] and r[1] * (top[1] + top[2]) == top[1] * (r[1] + r[2]): add('ct', r[0]); champs.append(r[0])
+    save(P('teams.json'), T)
+    state.setdefault('accolades', []).append(year); save(P('scripts', 'state.json'), state)
+    return {'year': year, 'champion': champ, 'cws': sorted(cws), 'ncaa': len(ncaa), 'conference_champs': champs}
+
 def tables(G):
     T = load(P('teams.json')); TM = {t['id']: t for t in T}
     fin = [(d, g) for d in sorted(G) for g in G[d] if g[7] != '' and g[8] != '']
@@ -222,7 +293,7 @@ def tables(G):
         if sum(conf[i][0] + conf[i][1] for i in ids):
             rows = sorted(ids, key=lambda i: (-pct(*conf[i]), -conf[i][0], -pct(*ovr[i]), TM[i]['name']))
             L = conf[rows[0]]
-            stand[c] = {'season': 2027, 'rows': [[i, conf[i][0], conf[i][1], ovr[i][0], ovr[i][1], ((L[0] - conf[i][0]) + (conf[i][1] - L[1])) / 2, streak(seq[i]), ''] for i in rows]}
+            stand[c] = {'season': int(sorted(G)[0][:4]), 'rows': [[i, conf[i][0], conf[i][1], ovr[i][0], ovr[i][1], ((L[0] - conf[i][0]) + (conf[i][1] - L[1])) / 2, streak(seq[i]), ''] for i in rows]}
         else:
             lab, cnt = Counter(TM[i]['conf26'] for i in ids).most_common(1)[0]
             if cnt * 2 < len(ids): lab = '~none~'

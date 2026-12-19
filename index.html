@@ -406,6 +406,7 @@ function schedule(t){
   const gs = SCHED[t.id];
   if (!gs) return '';
   if (!gs.length) return `<section class="sec" id="sched"><div class="shead"><h2>2027 schedule</h2></div><p class="flag">${esc(t.name)} hasn't posted its 2027 schedule yet. Check back soon.</p></section>`;
+  const auto = gs.every(x => x[10] === 'auto');
   const today = todayStr();
   let ci = gs.findIndex(g => g[0] >= today); const over = ci < 0; if (over) ci = gs.length - 1;
   const g = gs[ci], d = pd(g[0]);
@@ -419,12 +420,20 @@ function schedule(t){
     <div class="nextg"><div class="dt"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b><small>${DOW[d.getDay()].toUpperCase()}</small></div>
       <div style="min-width:0"><div class="tag">${tag}</div><div class="op">${oppHTML(g)}</div><div class="meta">${esc(where)}${g[2] === 'n' ? ' · Neutral site' : ''}</div></div>
       <div class="tm">${g[8] ? `<span style="color:#C62828;font-size:16px">${esc(g[8])}</span>` : g[6] ? res(g[6]) : esc(parkTime(g[7], g[9], g[1]))}</div></div>
-    <div class="glist" id="glist" hidden>${full}</div></section>`;
+    <div class="glist" id="glist" hidden>${full}</div>${auto ? `<p class="flag" style="margin-top:10px">${esc(t.name)} hasn't posted its full 2027 schedule yet, so these games come from its opponents' schedules and ESPN.</p>` : ''}</section>`;
 }
 
 function chips(arr, cls){ const ys = [...arr].reverse(); return `<div class="chips${ys.length > 12 ? ' clip' : ''}">${ys.map((y, i) => `<span class="${cls||''}${i >= 12 ? ' xtra' : ''}">${esc(y)}</span>`).join('')}</div>`; }
 function yrHead(label, html){ const n = (html.match(/<span/g) || []).length; return `<div class="yh"><h3>${label}</h3>${n > 12 ? `<button class="seeyr" aria-expanded="false" data-n="${n}">See all ${n}<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : ''}</div>`; }
 
+// Record under the team name: this season once games are played (with the conference record), else last season's
+function recLine(t){
+  const st = TABLES.standings[t.conf], row = st && st.season > 2026 && st.rows.find(r => r[0] === t.id), C = CONFS.find(c => c[0] === t.conf);
+  const last = `${esc(t.ovr26)}${t.rec26 !== '0-0' ? ` (${esc(t.rec26)} ${esc(t.conf26)})` : ''}`;
+  if (!REC[t.id]) return last;
+  const cur = `${REC[t.id][0]}-${REC[t.id][1]}${row && row[1] + row[2] ? ` (${row[1]}-${row[2]} ${esc(C ? C[1] : '')})` : ''}`;
+  return `${cur} · 2026: ${esc(t.ovr26)}`;
+}
 function team(t){
   document.title = `${t.name} ${t.mascot} · CBSBL`;
   const acc = [[t.nat.length === 1 ? 'National title' : 'National titles', t.nat.length], ['College World Series', t.cws[0]], ['NCAA tournaments', t.ncaa[0]], ['Conference titles', t.ct[0]]].filter(a => a[1] > 0);
@@ -435,7 +444,7 @@ function team(t){
   if (t.ct[0]) yr.push(['Conference regular-season titles', t.ct[1] ? chips(t.ct[1], 'gold') : `<p>${t.ct[0]} titles across the Southwest Conference, Big 12 and SEC, most recently 2025.</p>`]);
   app.innerHTML = `<section class="hero" style="background:${t.color}"><div class="wrap">
     <a class="back" href="#${t.conf}">‹ All ${(CONFS.find(c => c[0] === t.conf) || CONFS[0])[1]} teams</a>
-    <div class="id"><div class="tile"><img src="${t.logo}" alt="${esc(t.name)} logo"></div><div><h1 class="nm">${esc(t.name)} <span style="white-space:nowrap">${esc(t.mascot)}</span></h1><p>${REC[t.id] ? `2027: ${REC[t.id][0]}-${REC[t.id][1]} · 2026: ` : ''}${esc(t.ovr26)}${t.rec26 !== '0-0' ? ` (${esc(t.rec26)} ${esc(t.conf26)})` : ''}</p></div></div>
+    <div class="id"><div class="tile"><img src="${t.logo}" alt="${esc(t.name)} logo"></div><div><h1 class="nm">${esc(t.name)} <span style="white-space:nowrap">${esc(t.mascot)}</span></h1><p>${recLine(t)}</p></div></div>
     <div class="note">Head coach: <b>${esc(t.coach)}</b> · Home: ${esc(t.stadium)}</div></div></section>
   <div class="wrap">
     <section class="sec"><h2>Program accomplishments</h2>
