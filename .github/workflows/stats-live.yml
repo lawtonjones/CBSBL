@@ -1,0 +1,33 @@
+name: Player stats (ESPN, every 30 minutes on game days)
+
+on:
+  schedule:
+    # February through June, noon to 1 AM Pacific (times are UTC)
+    - cron: '7,37 19-23 * 2-6 *'
+    - cron: '7,37 0-8 * 2-6 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  espn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Add new ESPN box scores to player stats
+        run: python scripts/live_stats.py
+      - name: Save changes
+        run: |
+          git config user.name "CBSBL stats"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add stats
+          if git diff --cached --quiet; then echo "No new games"; else git commit -qm "Player stats from ESPN $(date -u +%Y-%m-%dT%H:%M)" && git pull -q --rebase && git push; fi

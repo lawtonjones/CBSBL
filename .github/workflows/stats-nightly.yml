@@ -1,0 +1,32 @@
+name: Player stats (official totals, nightly)
+
+on:
+  schedule:
+    - cron: '41 10 * * *'   # every night at 2:41 AM Pacific (3:41 AM in summer)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  official:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q beautifulsoup4
+      - name: Read each school's official season stats
+        run: python scripts/official.py
+      - name: Save changes
+        run: |
+          git config user.name "CBSBL stats"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add stats
+          if git diff --cached --quiet; then echo "No changes"; else git commit -qm "Official player stats $(date -u +%Y-%m-%d)" && git pull -q --rebase && git push; fi
