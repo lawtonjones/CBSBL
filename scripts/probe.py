@@ -1,20 +1,11 @@
 import os, urllib.request, urllib.error, re
 UA = 'Mozilla/5.0 (CBSBL fan app; personal project) AppleWebKit/537.36 Chrome/131 Safari/537.36'
 U = {
- 'wmtgames_miz': 'https://wmt.games/mutigers/stats/season/614669',
- 'box_aub': 'https://auburntigers.com/boxscore/30294',
- 'stats_aub': 'https://auburntigers.com/sports/baseball/stats/season/2026',
- 'ark_stats': 'https://arkansasrazorbacks.com/sport/m-basebl/stats/',
- 'lsu_sched': 'https://lsusports.net/sports/bsb/schedule',
- 'lsu_stats': 'https://lsusports.net/sports/bsb/stats',
- 'gt_home': 'https://ramblinwreck.com/sports/m-basebl/',
- 'gt_home2': 'https://ramblinwreck.com/sports/baseball/',
- 'sc_box': 'https://gamecocksonline.com/boxscore/base-at-wofford-2-17-26/',
- 'sc_sched': 'https://gamecocksonline.com/sports/baseball/schedule/season/2026',
- 'uk_sched': 'https://ukathletics.com/sports/baseball/schedule/season/2026',
- 'iowa_stats': 'https://hawkeyesports.com/sports/baseball/stats',
- 'mia_stats': 'https://miamihurricanes.com/sports/baseball/stats',
- 'uva_stats': 'https://virginiasports.com/sports/baseball/stats',
+ 'wmt_matchfull': 'https://wmt.games/auburn/stats/match/full/6493984',
+ 'wmt_match': 'https://wmt.games/auburn/stats/match/6493984',
+ 'wmt_js': 'https://wmt.games/new-wmt-games/Cmc0q-yN.js',
+ 'wmt_pitch1': 'https://wmt.games/mutigers/stats/season/614669/individual/overall/pitching',
+ 'wmt_pitch2': 'https://wmt.games/mutigers/stats/season/614669?tab=pitching',
 }
 os.makedirs('probe', exist_ok=True)
 for k, u in U.items():
