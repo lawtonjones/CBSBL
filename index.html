@@ -173,6 +173,9 @@ a,button{touch-action:manipulation}
 .sc-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:24px 0 12px}
 .sc-head h1{font-size:44px}
 .sc-head span{font-weight:600;color:var(--soft);font-size:14px}
+.sc-head{align-items:center}.sc-tools{display:flex;gap:8px;align-items:center}
+.scbtn{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid light-dark(#B9C8F2,#2E4A99);background:var(--card);color:var(--soft);font:600 13px Inter,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.scbtn svg{color:var(--blue)}.scbtn.today{background:var(--blue);border-color:var(--blue);color:#fff}
 .daybar{display:flex;gap:10px;overflow-x:auto;width:min(100%,400px);scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px}
 .daybar::-webkit-scrollbar{display:none}
 .daybar>button{flex:0 0 calc((100% - 40px)/5);scroll-snap-align:start;min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0;font:inherit}
@@ -650,7 +653,7 @@ function scores(){
     : (liv.length ? `<div class="glabel" style="color:#C0261A"><span class="ldot"></span>LIVE · ${liv.length} ${liv.length === 1 ? 'GAME' : 'GAMES'}</div><div class="games">${liv.map(g => gameCard(g, allRaw.indexOf(g))).join('')}</div>` : '')
     + (fin.length ? `<div class="glabel">FINAL</div><div class="games">${fin.map(g => gameCard(g, allRaw.indexOf(g))).join('')}</div>` : '')
     + (up.length ? `<div class="glabel">${sel === t ? 'LATER TODAY' : sel < t ? 'NO SCORE YET' : 'SCHEDULED'}</div><div class="games">${up.map(g => gameCard(g, allRaw.indexOf(g))).join('')}</div>` : '');
-  app.innerHTML = `<div class="wrap">${mobTop}<div class="sc-head"><h1>Scores</h1><span>${MNS[sd.getMonth()]} ${sd.getFullYear()}</span></div>
+  app.innerHTML = `<div class="wrap">${mobTop}<div class="sc-head"><h1>Scores</h1><div class="sc-tools"><button class="scbtn" data-cal="1" aria-label="Open calendar, ${MNS[sd.getMonth()]} ${sd.getFullYear()}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${MNS[sd.getMonth()].slice(0, 3)} ${sd.getFullYear()}</button>${sel !== t ? '<button class="scbtn today" data-today="1">Today</button>' : ''}</div></div>
     <div class="daybar" id="daybar">${calBtn(-1)}${days}${calBtn(1)}</div>
     <div class="chipsrow" id="fbar" role="group" aria-label="Filter games">${[['All','All'],['Live','Live'],['Top 25','Top 25']].concat(CONFS.map(c => [c[0], c[1]])).map(x => `<button data-filter="${x[0]}" aria-pressed="${x[0] === f}">${esc(x[1])}</button>`).join('')}</div>
     <div class="dayhead"><b>${DLS[sd.getDay()]}, ${MNS[sd.getMonth()].slice(0, 3)} ${sd.getDate()}</b><span>${all.length ? all.length + (all.length === 1 ? ' game' : ' games') : ''}</span></div>
@@ -825,7 +828,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219175736';
+const BUILD = '20261219175924';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
