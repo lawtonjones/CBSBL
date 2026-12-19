@@ -110,6 +110,13 @@ button{font:inherit;color:inherit}
 .seeyr{border:0;background:transparent;color:var(--blue,#1F4FD1);font:700 12px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:3px;min-height:32px;padding:0}
 .seeyr[aria-expanded=true] svg{transform:rotate(180deg)}
 .chips span{font-size:12px;font-weight:600;background:var(--chip);color:var(--chipInk);border-radius:999px;padding:4px 9px}
+.chips .nat{background:light-dark(#F6E3A6,#4A3A0E);color:light-dark(#5A3E00,#F3D07A)}
+.chips .cws{background:var(--blue);color:#fff}
+.acchead .accbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;min-height:44px}
+.acchead .accbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.acchead .accbtn svg{color:var(--blue);transition:transform .2s}
+.acchead .accbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.years[hidden]{display:none}
 .chips .gold{background:light-dark(#FFF4D6,#3A2E0B);color:light-dark(#6B4A00,#F3D07A)}
 .years p{margin:0;font-size:14px;color:var(--soft)}
 
@@ -438,18 +445,18 @@ function team(t){
   document.title = `${t.name} ${t.mascot} · CBSBL`;
   const acc = [[t.nat.length === 1 ? 'National title' : 'National titles', t.nat.length], ['College World Series', t.cws[0]], ['NCAA tournaments', t.ncaa[0]], ['Conference titles', t.ct[0]]].filter(a => a[1] > 0);
   const yr = [];
-  if (t.nat.length) yr.push(['National championships', chips(t.nat, 'gold')]);
-  if (t.cws[0]) yr.push(['College World Series', t.cws[1] ? chips(t.cws[1]) : `<p>${t.cws[0]} trips to Omaha, most recently 2026.</p>`]);
+  if (t.nat.length) yr.push(['National titles', chips(t.nat, 'nat')]);
+  if (t.cws[0]) yr.push(['College World Series', t.cws[1] ? chips(t.cws[1], 'cws') : `<p>${t.cws[0]} trips to Omaha, most recently 2026.</p>`]);
   if (t.ncaa[0]) yr.push(['NCAA tournament', t.ncaa[1] ? chips(t.ncaa[1]) : `<p>${t.ncaa[0]} appearances.</p>`]);
-  if (t.ct[0]) yr.push(['Conference regular-season titles', t.ct[1] ? chips(t.ct[1], 'gold') : `<p>${t.ct[0]} titles across the Southwest Conference, Big 12 and SEC, most recently 2025.</p>`]);
+  if (t.ct[0]) yr.push(['Conference titles', t.ct[1] ? chips(t.ct[1], 'gold') : `<p>${t.ct[0]} titles across the Southwest Conference, Big 12 and SEC, most recently 2025.</p>`]);
   app.innerHTML = `<section class="hero" style="background:${t.color}"><div class="wrap">
     <a class="back" href="#${t.conf}">‹ All ${(CONFS.find(c => c[0] === t.conf) || CONFS[0])[1]} teams</a>
     <div class="id"><div class="tile"><img src="${t.logo}" alt="${esc(t.name)} logo"></div><div><h1 class="nm">${esc(t.name)} <span style="white-space:nowrap">${esc(t.mascot)}</span></h1><p>${recLine(t)}</p></div></div>
     <div class="note">Head coach: <b>${esc(t.coach)}</b> · Home: ${esc(t.stadium)}</div></div></section>
   <div class="wrap">
-    <section class="sec"><h2>Program accomplishments</h2>
+    <section class="sec"><h2 class="acchead">${yr.length ? `<button class="accbtn" aria-expanded="false" aria-controls="years">Program accomplishments<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : 'Program accomplishments'}</h2>
       ${acc.length ? `<div class="acc${acc.length === 4 ? ' acc4' : ''}">${acc.map(a => `<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div>` : `<p class="flag">No Division I conference titles or NCAA tournament trips yet.</p>`}
-      ${yr.length ? `<div class="years">${yr.map(y => `<div>${yrHead(y[0].toUpperCase(), y[1])}${y[1]}</div>`).join('')}</div>` : ''}
+      ${yr.length ? `<div class="years" id="years" hidden>${yr.map(y => `<div>${yrHead(y[0].toUpperCase(), y[1])}${y[1]}</div>`).join('')}</div>` : ''}
     </section>
     ${schedule(t)}
     <section class="sec"><div class="rhead"><h2>${t.players.length ? t.season : 2027} roster</h2><span style="color:var(--muted);font-size:14px" id="cnt"></span></div>
@@ -789,6 +796,7 @@ Promise.all([fetch('teams.json').then(r => r.json()), fetch('schedules.json').th
   .catch(() => { app.innerHTML = '<div class="wrap" style="padding-block:40px">Couldn’t load the team data.</div>'; });
 addEventListener('hashchange', () => { group = 'all'; route(); });
 }
+document.addEventListener('click', e => { const a = e.target.closest('.accbtn'); if (a) { const open = a.getAttribute('aria-expanded') !== 'true'; a.setAttribute('aria-expanded', open); document.getElementById('years').hidden = !open; } });
 document.addEventListener('click', e => { const b = e.target.closest('.seeyr'); if (!b) return; const c = b.closest('div').parentElement.querySelector('.chips'); const o = c.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Show less' : 'See all ' + b.dataset.n; });
 </script>
 </body>
