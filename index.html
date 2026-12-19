@@ -456,7 +456,7 @@ function team(t){
   <div class="wrap">
     <section class="sec"><h2 class="acchead">${yr.length ? `<button class="accbtn" aria-expanded="false" aria-controls="years">Program accomplishments<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` : 'Program accomplishments'}</h2>
       ${acc.length ? `<div class="acc${acc.length === 4 ? ' acc4' : ''}">${acc.map(a => `<div><b>${a[1]}</b><span>${a[0]}</span></div>`).join('')}</div>` : `<p class="flag">No Division I conference titles or NCAA tournament trips yet.</p>`}
-      ${yr.length ? `<div class="years" id="years" hidden>${yr.map(y => `<div>${yrHead(y[0].toUpperCase(), y[1])}${y[1]}</div>`).join('')}</div>` : ''}
+      ${yr.length ? `<div class="years" id="years" hidden>${yr.map(y => `<div><div class="yh"><h3>${y[0].toUpperCase()}</h3></div>${y[1].replace(' clip', '')}</div>`).join('')}</div>` : ''}
     </section>
     ${schedule(t)}
     <section class="sec"><div class="rhead"><h2>${t.players.length ? t.season : 2027} roster</h2><span style="color:var(--muted);font-size:14px" id="cnt"></span></div>
