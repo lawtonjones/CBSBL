@@ -370,6 +370,16 @@ html.tint .pl .no{background:color-mix(in srgb,var(--tc) 12%,var(--card));color:
 .clist .lh h2{font-size:24px}.clist .lh span{font-size:11px;color:var(--muted)}
 .crow{min-height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}
 .crow b{flex:1;font-size:14px;font-weight:600}.crow span{font-size:12px;font-weight:600;color:var(--muted)}
+button.crow{width:100%;font:inherit;text-align:left;cursor:pointer}
+.crow .chev{transition:transform .2s}.crow[aria-expanded=true]{border-color:var(--blue)}.crow[aria-expanded=true] .chev{transform:rotate(90deg)}
+.clist .stcard{margin:-2px 0 6px}.stnote{font-size:12px;color:var(--muted);margin:8px 2px 6px;line-height:1.5}
+.cacc{display:flex;flex-direction:column}
+.crow{width:100%;font:inherit;text-align:left;cursor:pointer}
+.crow .chev{transition:transform .2s;flex:none}
+.cacc.open .crow{border-color:var(--blue);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.cacc.open .crow .chev{transform:rotate(90deg)}
+.cpanel .stcard{margin-top:0;border-top:0;border-top-left-radius:0;border-top-right-radius:0;border-color:var(--blue)}
+.stnote{font-size:12px;color:var(--muted);margin:6px 2px 10px;line-height:1.5}
 .stcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 4px;margin-top:4px}
 .stcard .lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px 6px}
 .stcard .lh h2{font-size:24px}.stcard .lh span{font-size:11px;color:var(--muted);text-align:right}
@@ -791,32 +801,37 @@ function top25(){
 }
 // Official names, so searching "Southeastern" still finds the SEC
 const FULLNAME = {"sec": "Southeastern Conference", "acc": "sec", "big12": "Big 12 Conference", "big10": "Big Ten Conference", "pac12": "Pac-12 Conference", "sunbelt": "Sun Belt Conference", "american": "American Conference", "mwc": "Mountain West Conference", "wcc": "West Coast Conference", "bigeast": "Big East Conference", "a10": "Atlantic 10 Conference", "americaeast": "America East Conference", "bigsouth": "Big South Conference", "asun": "Atlantic Sun Conference", "uac": "United Athletic Conference", "caa": "Coastal Athletic Association", "cusa": "Conference USA", "horizon": "Horizon League", "ivy": "Ivy League", "maac": "Metro Atlantic Athletic Conference", "mac": "Mid-American Conference", "mvc": "Missouri Valley Conference", "nec": "Northeast Conference", "ovc": "Ohio Valley Conference", "patriot": "Patriot League", "swac": "Southwestern Athletic Conference", "socon": "Southern Conference", "southland": "Southland Conference", "summit": "The Summit League", "bigwest": "Big West Conference"};
+// Standings: tap a conference to open its table right under it; tap again to close
+let stOpen = null;
 function standings(conf){
-  const C = CONFS.find(c => c[0] === conf);
-  document.title = C ? 'CBSBL ' + C[1] + ' standings' : 'CBSBL standings';
-  const sel = `<label class="confsel"><span class="sr">Conference</span><select onchange="location.hash = this.value ? 'standings-' + this.value : 'standings'"><option value="">All Conferences</option>${[...CONFS].sort((a, b) => a[3].localeCompare(b[3])).map(c => `<option value="${c[0]}"${C && c[0] === C[0] ? ' selected' : ''}>${c[3]}</option>`).join('')}</select></label>`;
+  document.title = 'CBSBL standings';
   const nTeams = c => teams.filter(t => t.conf === c[0]).length;
-  const crow = c => `<a class="crow" href="#standings-${c[0]}"><b>${esc(c[3])}</b><span>${nTeams(c)} teams</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA4B8" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
-  const list = (cs, title, label) => `<div class="clist"><div class="lh"><h2>${title}</h2><span>${label}</span></div>${cs.length ? cs.map(crow).join('') : '<span style="font-size:13px;color:var(--muted);padding:4px 2px">No conference matches that search.</span>'}</div>`;
-  let view;
-  if (!C) view = list(CONFS, 'All Conferences', `${CONFS.length} conferences · ${teams.length} programs`);
-  else {
-    const S = TABLES.standings[C[0]] || { season: 2026, rows: [] };
+  // One conference's table, shown under its row when tapped
+  const table = c => {
+    const S = TABLES.standings[c[0]] || { season: 2026, rows: [] };
     const rows = S.rows.map(r => { const t = teams.find(x => x.id === r[0]); if (!t) return '';
       const gb = r[5] === null ? '' : r[5] === 0 ? '—' : String(r[5]).replace('.5', '½').replace(/^0½/, '½');
       return `<tr><td class="tn"><a href="#team-${t.id}"><img src="${t.logo}" alt=""><span>${RANK[t.id] ? `<b style="color:var(--muted);font-size:12px;font-weight:600">${RANK[t.id]} </b>` : ''}${esc(t.name)}${r[7] ? `<small>2026 in ${esc(r[7])}</small>` : ''}</span></a></td><td style="font-weight:700">${r[7] && S.season === 2026 && r[1] + r[2] === 0 ? '–' : r[1] + '-' + r[2]}</td><td style="color:var(--muted)">${gb}</td><td>${r[3]}-${r[4]}</td><td class="${r[6][0] === 'W' ? 'w' : r[6][0] === 'L' ? 'l' : ''}">${r[6] || '–'}</td></tr>`; }).join('');
-    view = `<div class="stcard"><div class="lh"><h2>${esc(C[3])}</h2><span>${S.season === 2027 ? '2027 · through ' + esc(TABLES.asOf) : 'Final 2026 records'}</span></div><table class="tbl"><caption class="sr">${esc(C[3])} standings</caption><thead><tr><th scope="col" class="tn">TEAM</th><th scope="col">CONF</th><th scope="col">GB</th><th scope="col">OVR</th><th scope="col">STRK</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${S.season === 2026 && S.rows.some(r => r[7]) ? '<p class="src" style="padding-top:10px">Teams marked “2026 in …” played in a different conference in 2026, so their records are shown but not ranked.</p>' : '<div style="height:24px"></div>'}`;
-  }
+    return `<div class="stcard"><div class="lh"><span>${S.season === 2027 ? '2027 · through ' + esc(TABLES.asOf) : 'Final 2026 records'}</span></div><table class="tbl"><caption class="sr">${esc(c[3])} standings</caption><thead><tr><th scope="col" class="tn">TEAM</th><th scope="col">CONF</th><th scope="col">GB</th><th scope="col">OVR</th><th scope="col">STRK</th></tr></thead><tbody>${rows}</tbody></table>${S.season === 2026 && S.rows.some(r => r[7]) ? '<p class="stnote">Teams marked “2026 in …” played in a different conference in 2026, so their records are shown but not ranked.</p>' : ''}</div>`;
+  };
+  const item = c => `<div class="cacc" data-c="${c[0]}"><button class="crow" aria-expanded="false" aria-controls="cp-${c[0]}"><b>${esc(c[3])}</b><span>${nTeams(c)} teams</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA4B8" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="cpanel" id="cp-${c[0]}" hidden></div></div>`;
+  const list = (cs, title, label) => `<div class="clist"><div class="lh"><h2>${title}</h2><span>${label}</span></div>${cs.length ? cs.map(item).join('') : '<span style="font-size:13px;color:var(--muted);padding:4px 2px">No conference matches that search.</span>'}</div>`;
   app.innerHTML = `<div class="wrap stwrap"><div class="sthead"><h1>Standings</h1>
     <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="cq">Search conferences</label><input id="cq" type="search" placeholder="Search conferences" autocomplete="off"></div>
-    ${sel}</div><div id="cview">${view}</div></div>`;
-  const cq = document.getElementById('cq'), cview = document.getElementById('cview'), base = cview.innerHTML;
+    </div><div id="cview">${list(CONFS, 'All Conferences', `${CONFS.length} conferences · ${teams.length} programs`)}</div></div>`;
+  const cview = document.getElementById('cview');
+  const toggle = (box, open) => { const b = box.querySelector('.crow'), p = box.querySelector('.cpanel'), c = CONFS.find(x => x[0] === box.dataset.c);
+    if (open && !p.innerHTML) p.innerHTML = table(c);
+    b.setAttribute('aria-expanded', open); p.hidden = !open; box.classList.toggle('open', open); };
+  cview.addEventListener('click', e => { const b = e.target.closest('.crow'); if (!b) return; const box = b.closest('.cacc'); toggle(box, b.getAttribute('aria-expanded') !== 'true'); });
+  // Opened from a link like #standings-bigwest: show that conference open
+  const start = conf && cview.querySelector(`.cacc[data-c="${conf}"]`);
+  if (start) { toggle(start, true); setTimeout(() => start.scrollIntoView({ block: 'start' }), 0); }
+  const cq = document.getElementById('cq');
   cq.addEventListener('input', () => {
     const k = cq.value.trim().toLowerCase();
-    if (!k) { cview.innerHTML = base; return; }
-    const m = CONFS.filter(c => (c[0] + ' ' + c[1] + ' ' + c[3] + ' ' + (FULLNAME[c[0]] || '')).toLowerCase().includes(k));
-    cview.innerHTML = list(m, 'Results', `${m.length} ${m.length === 1 ? 'conference' : 'conferences'}`);
+    const m = k ? CONFS.filter(c => (c[0] + ' ' + c[1] + ' ' + c[3] + ' ' + (FULLNAME[c[0]] || '')).toLowerCase().includes(k)) : CONFS;
+    cview.innerHTML = k ? list(m, 'Results', `${m.length} ${m.length === 1 ? 'conference' : 'conferences'}`) : list(CONFS, 'All Conferences', `${CONFS.length} conferences · ${teams.length} programs`);
   });
 }
 function route(){
@@ -842,7 +857,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219181623';
+const BUILD = '20261219185903';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
