@@ -311,7 +311,10 @@ button{font:inherit;color:inherit}
   .grid{grid-template-columns:1fr;gap:8px}
   .tcard{padding:12px 14px;min-height:0;border-radius:14px;gap:12px}.tcard img{width:40px;height:40px}.tcard b{font-size:15px}.tcard span{font-size:12px}
   .tcard .stars{font:700 11px Inter,sans-serif}.tcard .stars small{display:inline;font-size:11px;color:var(--blue);margin-left:3px}
-  .hero .wrap{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:22px;gap:14px}
+  .hero .wrap{padding-top:18px;padding-bottom:22px;gap:14px}
+  /* Colored headers start just below the phone's status-bar blur, so the text is clear and the edge is hidden in the blur */
+  .hero,.thero{margin-top:calc(env(safe-area-inset-top) + 26px)}
+  .thero .wrap{padding-top:22px}
   .tile{width:72px;height:72px;border-radius:18px}.tile img{width:58px;height:58px}
   .id{gap:14px}.id h1{font-size:34px;line-height:1}.id p{font-size:13px}
   .sec{padding-top:22px}.sec h2{font-size:26px}
@@ -785,7 +788,6 @@ function route(){
   const m = location.hash.match(/^#team-([a-z]+)$/);
   const t = m && teams.find(x => x.id === m[1]);
   if (t) { team(t); window.scrollTo(0, 0); } else list((location.hash || '#all').slice(1));
-  topColor(t ? t.color : getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#1F4FD1');
 }
 // The strip behind the phone's status bar matches the header under it (blue on Teams, team color on team pages)
 function topColor(c){
@@ -794,7 +796,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219171321';
+const BUILD = '20261219171827';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fetch('schedules.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), fetch('games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ days: {}, ranks: [] })), fetch('tables.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null)]).then(([d, s, g, tb]) => {
   teams = d; SCHED = s; GAMES = g.days;
