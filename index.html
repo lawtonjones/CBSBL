@@ -477,12 +477,13 @@ function scores(){
   document.title = 'CBSBL Scores';
   if (!sc.date) sc.date = defaultDate();
   const sel = sc.date, sd = pd(sel), ws = wkStart(sel), t = todayStr(), f = sc.filter;
-  const days = [0,1,2,3,4,5,6].map(i => { const d = new Date(ws); d.setDate(ws.getDate() + i); const s = iso(d), n = LIVE.day[s] ? (GAMES[s] || []).filter(g => liveOf(s, g)).length : (GAMES[s] || []).length;
+  const days = [0,1,2,3,4,5,6].map(i => { const d = new Date(ws); d.setDate(ws.getDate() + i); const s = iso(d), n = LIVE.day[s] ? (GAMES[s] || []).filter(g => liveOf(s, g)).length : (GAMES[s] || []).filter(g => g[12]).length;
     return `<button data-day="${s}" aria-pressed="${s === sel}" class="${n ? 'has' : 'none'}" aria-label="${DLS[d.getDay()]} ${MNS[d.getMonth()]} ${d.getDate()}, ${n ? n + ' games' : 'no games'}"><span class="dw">${DLS[d.getDay()].slice(0, 3).toUpperCase()}</span><span class="dn">${d.getDate()}</span><span class="dot"></span></button>`; }).join('');
   const calBtn = (dir) => `<button class="cal" data-cal="1" aria-label="${dir < 0 ? 'Earlier' : 'Later'} dates: open calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="${dir < 0 ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'}"/></svg>Calendar</button>`;
   // Only games ESPN tracks live are shown. If ESPN can't be reached (e.g. inside Claude), show the full schedule.
-  const allRaw = (GAMES[sel] || []), espnDay = LIVE.day[sel], loadingEspn = !espnDay && LIVE.ok !== false && allRaw.length > 0;
-  const all = espnDay ? allRaw.filter(g => liveOf(sel, g)) : LIVE.ok === false ? allRaw : [];
+  // Until ESPN answers (or where it can't be reached), use the saved list of games ESPN covers (g[12])
+  const allRaw = (GAMES[sel] || []), espnDay = LIVE.day[sel], loadingEspn = false;
+  const all = espnDay ? allRaw.filter(g => liveOf(sel, g)) : allRaw.filter(g => g[12]);
   const fav = g => (g[0] && isFav(g[0])) || (g[2] && isFav(g[2]));
   const CF = CONFS.find(c => c[0] === f), inConf = g => [g[0], g[2]].some(id => id && TCONF[id] === f);
   const keep = all.filter(g => f === 'Favorites' ? fav(g) : f === 'Top 25' ? (RANK[g[0]] || RANK[g[2]]) : f === 'Live' ? false : CF ? inConf(g) : true).sort((a, b) => fav(b) - fav(a));
@@ -495,7 +496,7 @@ function scores(){
   if (f === 'Live') { et = 'No live games'; en = LIVE.ok ? 'No games are in progress on this day right now.' : 'Games in progress show here once the season starts.'; }
   if (all.length && CF) { et = 'No ' + CF[1] + ' games'; en = 'No ' + CF[3] + ' team plays on this day.'; }
   if (loadingEspn) { et = 'Loading games…'; en = 'Checking which games have live coverage.'; }
-  else if (espnDay && allRaw.length && !all.length) { et = 'No live-tracked games yet'; en = 'Games show here once ESPN lists them for live scores.'; }
+  else if (allRaw.length && !all.length) { et = 'No live-tracked games yet'; en = 'Games show here once ESPN lists them for live scores.'; }
   const body = !keep2.length ? `<div class="empty"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6.5 5.5c2 2 2 11 0 13M17.5 5.5c-2 2-2 11 0 13"/></svg><b>${et}</b><span>${en}</span></div>`
     : (liv.length ? `<div class="glabel" style="color:#C0261A"><span class="ldot"></span>LIVE · ${liv.length} ${liv.length === 1 ? 'GAME' : 'GAMES'}</div><div class="games">${liv.map(g => gameCard(g, allRaw.indexOf(g))).join('')}</div>` : '')
     + (fin.length ? `<div class="glabel">FINAL</div><div class="games">${fin.map(g => gameCard(g, allRaw.indexOf(g))).join('')}</div>` : '')
