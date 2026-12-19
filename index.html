@@ -26,6 +26,10 @@ a{color:inherit}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .wrap{max-width:980px;margin:0 auto;padding:0 16px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s;animation-timing-function:ease-out}
+.bnav{view-transition-name:bnav}
+html{-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -801,7 +805,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219173122';
+const BUILD = '20261219173406';
 fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fetch('schedules.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({})), fetch('games.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ days: {}, ranks: [] })), fetch('tables.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => null)]).then(([d, s, g, tb]) => {
   teams = d; SCHED = s; GAMES = g.days;
@@ -814,7 +818,17 @@ Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fet
   Object.values(GAMES).forEach(list => list.forEach(x => { if (x[7] === '' || x[8] === '') return; const aw = +x[7] > +x[8]; [[x[0], aw], [x[2], !aw]].forEach(([id, w]) => { if (!id) return; const r = REC[id] || (REC[id] = [0, 0]); r[w ? 0 : 1]++; }); }));
   route(); })
   .catch(() => { app.innerHTML = '<div class="wrap" style="padding-block:40px">Couldn’t load the team data.</div>'; });
-addEventListener('hashchange', () => { group = 'all'; route(); });
+// Smooth page changes: a quick cross-fade between pages (where the phone supports it),
+// each page opens at the top, and going back to a list puts you where you were
+const SCROLL = {}; let lastHash = location.hash || '#scores';
+const keepsPlace = h => !h || h === '#scores' || h === '#top25' || h === '#standings' || h === '#all' || /^#[a-z0-9]+$/.test(h) && !/^#(team|game)-/.test(h);
+addEventListener('hashchange', () => {
+  SCROLL[lastHash] = scrollY;
+  const to = location.hash || '#scores'; lastHash = to;
+  const go = () => { group = 'all'; route(); window.scrollTo(0, keepsPlace(to) && SCROLL[to] != null ? SCROLL[to] : 0); };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.startViewTransition && !calm) document.startViewTransition(go); else go();
+});
 }
 document.addEventListener('click', e => { const a = e.target.closest('.accbtn'); if (a) { const open = a.getAttribute('aria-expanded') !== 'true'; a.setAttribute('aria-expanded', open); document.getElementById('years').hidden = !open; } });
 document.addEventListener('click', e => { const b = e.target.closest('.seeyr'); if (!b) return; const c = b.closest('div').parentElement.querySelector('.chips'); const o = c.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Show less' : 'See all ' + b.dataset.n; });
