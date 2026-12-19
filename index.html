@@ -418,7 +418,7 @@ const EID = {"ala":148,"ark":58,"aub":55,"fla":75,"uga":78,"uk":82,"lsu":85,"mss
 const E2O = {}; Object.keys(EID).forEach(k => { E2O[EID[k]] = k; });
 const nrm = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
 const LIVE = { day: {}, got: {}, sum: {}, timer: null, ok: null };
-window.CBSBL_DEBUG = { games: () => GAMES, live: LIVE };
+window.CBSBL_DEBUG = { games: () => GAMES, live: LIVE, loadLive: d => loadLive(d) };
 const ourId = t => { if (!t) return null; if (E2O[t.id]) return E2O[t.id]; const k = nrm(t.location); const m = teams.find(x => nrm(x.name) === k); return m ? m.id : null; };
 const pairKey = (a, b) => [a, b].sort().join('|');
 async function loadLive(date){
