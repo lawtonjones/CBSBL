@@ -67,6 +67,7 @@ a,button{touch-action:manipulation}
 .thero .eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em}
 .thero h1{font-size:46px;line-height:.95;color:#fff}
 .thero .search{margin:4px 0 0}.thero .search input{border:0}
+.cback{color:var(--blue);margin-top:8px}
 .lhd{display:flex;align-items:baseline;justify-content:space-between;padding:12px 0 8px;max-width:760px}
 .lhd h2{font-size:26px}.lhd span{font-size:12px;color:var(--muted)}
 .tcard .chev{flex:none}.tcard .stars + .chev{margin-left:0}.tcard div + .chev{margin-left:auto}
@@ -423,7 +424,7 @@ function list(conf){
     : `<div class="lhd"><h2>All Conferences</h2><span>${teams.length} teams</span></div><div class="cgrid">${CONFS.map(c => { const ts = teams.filter(t => t.conf === c[0]); return `<a class="ccard" href="#${c[0]}"><div class="lg"><img src="conf/${c[0]}.png?v=hd" alt=""></div><div><b>${esc(c[3])}</b><span>${ts.length} teams</span></div></a>`; }).join('')}</div>`;
   app.innerHTML = `<div class="wrap"><div class="sthead" style="padding-bottom:4px"><h1>Teams</h1>
     <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="q">Search all teams</label><input id="q" type="search" placeholder="Search teams" autocomplete="off" value="${esc(q)}"></div></div>
-    <div id="hits"></div><div id="browse"><div style="padding:16px 0 4px">${sel}</div>${body}</div></div>`;
+    <div id="hits"></div><div id="browse">${C ? '<a class="back cback" href="#all">‹ All conferences</a>' : ''}${body}</div></div>`;
   const qi = document.getElementById('q'), hits = document.getElementById('hits'), browse = document.getElementById('browse');
   const run = () => {
     q = qi.value; const k = q.trim().toLowerCase();
@@ -857,7 +858,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219185903';
+const BUILD = '20261219190005';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
