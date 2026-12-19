@@ -438,6 +438,7 @@ const EID = {"ala":148,"ark":58,"aub":55,"fla":75,"uga":78,"uk":82,"lsu":85,"mss
 const E2O = {}; Object.keys(EID).forEach(k => { E2O[EID[k]] = k; });
 const nrm = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
 const LIVE = { day: {}, got: {}, sum: {}, timer: null, ok: null };
+window.CBSBL_DEBUG = { games: () => GAMES, live: LIVE };
 const ourId = t => { if (!t) return null; if (E2O[t.id]) return E2O[t.id]; const k = nrm(t.location); const m = teams.find(x => nrm(x.name) === k); return m ? m.id : null; };
 const pairKey = (a, b) => [a, b].sort().join('|');
 async function loadLive(date){
@@ -585,6 +586,7 @@ function gamePage(date, idx){
   const hA = L && L.as && L.as.hits !== undefined ? L.as.hits : '–', hH = L && L.hs && L.hs.hits !== undefined ? L.hs.hits : '–';
   const eA = L && L.as && L.as.errors !== undefined ? L.as.errors : '–', eH = L && L.hs && L.hs.errors !== undefined ? L.hs.errors : '–';
   // box score from ESPN (pitch counts + lineups)
+  const clean = n => String(n || '').replace(/\s+-\s+[A-Z0-9]{1,3}\s+/, ' ').trim();
   const groups = (teamOurId) => { if (!S || !S.boxscore || !S.boxscore.players) return null; const p = S.boxscore.players.find(x => ourId(x.team) === teamOurId) || null; return p; };
   const pick = (p, lab) => p && (p.statistics || []).find(st => (st.labels || []).includes(lab));
   const col = (st, ...labs) => { for (const l of labs) { const i = (st.labels || []).indexOf(l); if (i >= 0) return i; } return -1; };
@@ -592,16 +594,17 @@ function gamePage(date, idx){
   [[g[0], g[1]], [g[2], g[3]]].forEach(([id, name]) => { const st = pick(groups(id), 'IP'); if (!st) return;
     const iIP = col(st, 'IP'), iPC = col(st, 'PC', 'P', '#P'), iPS = col(st, 'PC-ST'), iK = col(st, 'K', 'SO'), iBB = col(st, 'BB'), iH = col(st, 'H'), iER = col(st, 'ER');
     (st.athletes || []).forEach(a => { const v = a.stats || []; let pc = iPC >= 0 ? v[iPC] : ''; if (!pc && iPS >= 0) pc = String(v[iPS] || '').split('-')[0];
-      pitchRows.push({ tm: ab(id, name), n: (a.athlete && a.athlete.displayName) || '', pc: +pc || 0, line: [iIP >= 0 ? v[iIP] + ' IP' : '', iH >= 0 ? v[iH] + ' H' : '', iER >= 0 ? v[iER] + ' ER' : '', iK >= 0 ? v[iK] + ' K' : '', iBB >= 0 ? v[iBB] + ' BB' : ''].filter(Boolean).join(' · ') }); }); });
+      pitchRows.push({ tm: ab(id, name), n: clean(a.athlete && a.athlete.displayName), pc: +pc || 0, line: [iIP >= 0 ? v[iIP] + ' IP' : '', iH >= 0 ? v[iH] + ' H' : '', iER >= 0 ? v[iER] + ' ER' : '', iK >= 0 ? v[iK] + ' K' : '', iBB >= 0 ? v[iBB] + ' BB' : ''].filter(Boolean).join(' · ') }); }); });
   const lv = sc.lineup === 'home' ? 'home' : 'away', cur = lv === 'away' ? [ta, g[1], g[0]] : [th, g[3], g[2]];
   const bat = pick(groups(cur[2]), 'AB');
-  const hitters = cur[0] ? cur[0].players.filter(p => !isP(p[2])) : [];
+  // Starting nine only, in batting order (subs and pinch hitters left out)
+  const nine = [];
+  if (bat) (bat.athletes || []).filter(a => a.starter && +a.batOrder >= 1 && +a.batOrder <= 9).sort((x, y) => x.batOrder - y.batOrder).forEach(a => { if (!nine.some(n => n.batOrder === a.batOrder)) nine.push(a); });
   let lineup;
-  if (bat && (bat.athletes || []).length) {
-    const want = ['AB', 'R', 'H', 'RBI', 'BB', 'K', 'AVG'].map(l => [l, col(bat, l, l === 'K' ? 'SO' : l)]).filter(x => x[1] >= 0);
-    lineup = `<table class="bx2"><thead><tr><th scope="col" class="n">Batter</th>${want.map(w => `<th scope="col">${w[0]}</th>`).join('')}</tr></thead><tbody>${bat.athletes.map(a => `<tr><td class="n">${esc((a.athlete && a.athlete.displayName) || '')} <span style="color:var(--muted);font-weight:500">${esc((a.athlete && a.athlete.position && a.athlete.position.abbreviation) || a.position || '')}</span></td>${want.map(w => `<td>${esc((a.stats || [])[w[1]] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  } else lineup = `<p class="lnote">${cur[0] ? `Starting lineups post closer to first pitch. Until then, here are ${esc(cur[1])}’s position players.` : `${esc(cur[1])} isn’t a Division I team, so there’s no roster here.`}</p>
-      ${hitters.length ? `<table class="bx2"><thead><tr><th scope="col">#</th><th scope="col" class="n">Player</th><th scope="col">Pos</th><th scope="col">B/T</th><th scope="col">Yr</th></tr></thead><tbody>${hitters.map(p => `<tr><td style="color:var(--muted)">${esc(p[0])}</td><td class="n">${esc(p[1])}</td><td>${esc(p[2])}</td><td>${esc(p[4] || '–')}</td><td>${esc(p[3] || '–')}</td></tr>`).join('')}</tbody></table>` : ''}`;
+  if (nine.length) {
+    const want = ['AB', 'R', 'H', 'RBI', 'BB', 'K', 'AVG'].map(l => [l, col(bat, l)]).filter(x => x[1] >= 0);
+    lineup = `<table class="bx2"><thead><tr><th scope="col">#</th><th scope="col" class="n">Batter</th><th scope="col">Pos</th>${want.map(w => `<th scope="col">${w[0]}</th>`).join('')}</tr></thead><tbody>${nine.map(a => `<tr><td style="color:var(--muted)">${a.batOrder}</td><td class="n">${esc(clean(a.athlete && a.athlete.displayName))}</td><td>${esc((a.position && a.position.abbreviation) || '')}</td>${want.map(w => `<td>${esc((a.stats || [])[w[1]] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  } else lineup = `<p class="lnote">${cur[0] ? `${esc(cur[1])}’s starting nine and batting order post closer to first pitch.` : `${esc(cur[1])} isn’t a Division I team, so there’s no lineup here.`}</p>`;
   const mid = live ? `<div class="scr"><span>${esc(L.as.score)}</span><span style="font-size:24px;color:var(--muted)">–</span><span>${esc(L.hs.score)}</span></div><small class="stat"><span class="ldot"></span>${esc(L.detail)}</small>`
     : done ? `<div class="scr"><span style="color:${aw ? 'inherit' : 'var(--muted)'}">${esc(g[7])}</span><span style="font-size:24px;color:var(--muted)">–</span><span style="color:${aw ? 'var(--muted)' : 'inherit'}">${esc(g[8])}</span></div><small>${L && L.detail && L.detail !== 'Final' ? esc(L.detail) : 'Final'}</small>`
     : g[10] ? `<span class="tm stat">${esc(g[10])}</span><small>${esc(showTime(g[9], g[4]))} was the start time</small>`
