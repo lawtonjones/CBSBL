@@ -459,7 +459,7 @@ function list(conf){
   document.title = C ? 'CBSBL ' + C[1] + ' teams' : 'CBSBL teams';
   const sel = `<label class="confsel"><span class="sr">Conference</span><select onchange="location.hash = this.value || 'all'"><option value="">All Conferences</option>${[...CONFS].sort((a, b) => a[3].localeCompare(b[3])).map(c => `<option value="${c[0]}"${C && c[0] === C[0] ? ' selected' : ''}>${c[3]}</option>`).join('')}</select></label>`;
   const body = C
-    ? `<div class="lhd"><h2>${esc(C[3])}</h2><span>${teams.filter(t => t.conf === C[0]).length} teams</span></div><div class="grid">${teams.filter(t => t.conf === C[0]).map(t => `<a class="tcard" href="#team-${t.id}"><img src="${t.logo}" alt=""><div><b>${esc(t.name)}</b><span>${esc(t.mascot)} · <span style="display:inline;white-space:nowrap">${esc(t.ovr26)}</span></span></div>${t.nat.length ? (TROPHY.includes(t.nat.length) ? `<img class="troph" src="trophy/cws${t.nat.length}.png" alt="${t.nat.length} national ${t.nat.length > 1 ? 'titles' : 'title'}">` : `<div class="stars">${t.nat.length}<small>${t.nat.length > 1 ? 'titles' : 'title'}</small></div>`) : ''}<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA4B8" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</div>`
+    ? `<div class="lhd"><h2>${esc(C[3])}</h2><span>${teams.filter(t => t.conf === C[0]).length} teams</span></div><div class="grid">${teams.filter(t => t.conf === C[0]).map(t => `<a class="tcard" href="#team-${t.id}"><img src="${t.logo}" alt=""><div><b>${esc(t.name)}</b><span>${esc(t.mascot)} · <span style="display:inline;white-space:nowrap">${esc(t.ovr26)}</span></span></div>${trophyTag(t)}<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA4B8" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</div>`
     : `<div class="lhd"><h2>All Conferences</h2><span>${teams.length} teams</span></div><div class="cgrid">${CONFS.map(c => { const ts = teams.filter(t => t.conf === c[0]); return `<a class="ccard" href="#${c[0]}"><div class="lg"><img src="conf/${c[0]}.png?v=hd" alt=""></div><div><b>${esc(c[3])}</b><span>${ts.length} teams</span></div></a>`; }).join('')}</div>`;
   app.innerHTML = `<div class="wrap"><div class="sthead" style="padding-bottom:4px"><h1>Teams</h1>
     <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="q">Search all teams</label><input id="q" type="search" placeholder="Search teams" autocomplete="off" value="${esc(q)}"></div></div>
@@ -470,7 +470,7 @@ function list(conf){
     if (!k) { hits.innerHTML = ''; browse.hidden = false; return; }
     const m = teams.filter(t => (t.name + ' ' + t.mascot + ' ' + t.id).toLowerCase().includes(k)).sort((a, b) => (b.name.toLowerCase().startsWith(k)) - (a.name.toLowerCase().startsWith(k)) || a.name.localeCompare(b.name));
     browse.hidden = true;
-    hits.innerHTML = m.length ? `<p class="lnote" role="status">${m.length} ${m.length === 1 ? 'team' : 'teams'}</p><div class="grid">${m.slice(0, 60).map(t => `<a class="tcard" href="#team-${t.id}"><img src="${t.logo}" alt=""><div><b>${esc(t.name)}</b><span>${esc(t.mascot)} · ${esc((CONFS.find(c => c[0] === t.conf) || [, ''])[1])}</span></div>${isFav(t.id) ? `<span style="margin-left:auto">${STAR(20, 'favstar', 'Favorite')}</span>` : ''}</a>`).join('')}</div>` : `<p class="lnote" role="status">No team matches “${esc(q)}”.</p>`;
+    hits.innerHTML = m.length ? `<p class="lnote" role="status">${m.length} ${m.length === 1 ? 'team' : 'teams'}</p><div class="grid">${m.slice(0, 60).map(t => `<a class="tcard" href="#team-${t.id}"><img src="${t.logo}" alt=""><div><b>${esc(t.name)}</b><span>${esc(t.mascot)} · ${esc((CONFS.find(c => c[0] === t.conf) || [, ''])[1])}</span></div>${trophyTag(t)}<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA4B8" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</div>` : `<p class="lnote" role="status">No team matches “${esc(q)}”.</p>`;
   };
   qi.addEventListener('input', run); if (q) run();
 }
@@ -753,6 +753,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && sc.cal) { sc.cal = 
 function isLight(c){ const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const v = parseInt(m[1], 16), L = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * L(v >> 16 & 255) + .7152 * L(v >> 8 & 255) + .0722 * L(v & 255) > .45; }
 // National-title trophies Lawton made (trophy/cws<N>.png); other counts fall back to text
 const TROPHY = [1, 2, 3, 4, 5, 6, 7, 8, 12];
+const trophyTag = t => !t.nat.length ? '' : TROPHY.includes(t.nat.length) ? `<img class="troph" src="trophy/cws${t.nat.length}.png" alt="${t.nat.length} national ${t.nat.length > 1 ? 'titles' : 'title'}">` : `<div class="stars">${t.nat.length}<small>${t.nat.length > 1 ? 'titles' : 'title'}</small></div>`;
 function gameTitle(note, series, tv){
   let t = String(note || '').replace(/^Men['’]s\s+/i, '').trim(), a = t, b = '';
   const m = t.match(/^(.*?College World Series)\s*[-–:]?\s*(.*)$/i);
@@ -1023,7 +1024,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220035816';
+const BUILD = '20261220051436';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
