@@ -86,6 +86,19 @@ def sidearm_old(html):
     dates = [mdy(r[0]) for r in rows if r and mdy(r[0])] if hd else []
     return {'bat': bat, 'pit': pit, 'games': len(dates), 'last': max(dates, default=None), 'kind': 'school'}
 
+# ---------- any other page with plain stats tables ----------
+def plain_tables(html):
+    soup = BeautifulSoup(html, 'html.parser')
+    bat_t = pit_t = None
+    for t in soup.find_all('table'):
+        hd = [th.get_text(' ', strip=True) for th in (t.find('thead') or t).find_all('th')][:30]
+        if not bat_t and 'AB' in hd and 'AVG' in hd and any(h in hd for h in ('Player', 'Name')): bat_t = (t, hd)
+        if not pit_t and 'IP' in hd and 'ERA' in hd and any(h in hd for h in ('Player', 'Name')): pit_t = (t, hd)
+    if not bat_t: return None
+    fake = '<div id="individual-overall-batting">' + str(bat_t[0]) + '</div>' + ('<div id="individual-overall-pitching">' + str(pit_t[0]) + '</div>' if pit_t else '')
+    r = sidearm_old(fake.replace('>Name<', '>Player<'))
+    return r
+
 # ---------- WMT stats site ----------
 def heads(t): return [c.get('title') or c.get('label') for c in t.get('head') or []]
 def val(cell): v = cell.get('value'); return '' if v is None else str(v)
@@ -94,8 +107,7 @@ def wmt_season(site, base, season):
     for p in [f'/stats/season/{label(season)}', f'/stats/season/{season}', '/stats']:
         st, h = get(f'https://{site}{base}{p}'); wait()
         links |= set(re.findall(r'wmt\.games/([a-z0-9-]+)/stats/season/(\d+)', h.replace('\\u002F', '/')))
-        if links and p != '/stats': break
-    for slug, sid in sorted(links, key=lambda x: -int(x[1]))[:8]:
+    for slug, sid in sorted(links, key=lambda x: -int(x[1]))[:30]:
         st, h = get(f'https://wmt.games/{slug}/stats/season/{sid}'); wait()
         if st != 200 or 'MBA' not in h[:4000] or label(season) not in h[:4000]: continue
         D = nuxt_load(h); ts = D and D['data'].get(f'team-season-{sid}')
@@ -176,6 +188,9 @@ def read_team(t, site, season, state):
     if st == 200 and h:
         res = sidearm_new(h) if '__NUXT_DATA__' in h and 'statsSeason' in h else None
         if not res and 'individual-overall-batting' in h: res = sidearm_old(h)
+        if not res and '<table' in h:
+            try: res = plain_tables(h)
+            except Exception: res = None
         if res and not res['bat'] and not res['pit']: res = None
     if not res:
         w = wmt_season(site, base, season)

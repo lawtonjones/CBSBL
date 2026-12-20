@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '41 10 * * *'   # every night at 2:41 AM Pacific (3:41 AM in summer)
   workflow_dispatch:
+    inputs:
+      teams:
+        description: 'Only these team ids (space-separated); blank for all'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -23,7 +28,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -q beautifulsoup4
       - name: Read each school's official season stats
-        run: python scripts/official.py
+        run: python scripts/official.py ${{ github.event.inputs.teams }}
       - name: Save changes
         run: |
           git config user.name "CBSBL stats"
