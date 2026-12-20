@@ -528,7 +528,7 @@ function teamTint(c){
   const m = /^#?([0-9a-f]{6})$/i.exec(c); let ta = c;
   if (m) { const n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, bl = n & 255;
     const L = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }, lum = .2126 * L(r) + .7152 * L(g) + .0722 * L(bl);
-    if (lum > .25) ta = `color-mix(in srgb, ${c} 55%, #000)`; }
+    if (lum > .4) ta = `color-mix(in srgb, ${c} 55%, #000)`; }
   b.style.setProperty('--tc', c); b.style.setProperty('--ta', ta); b.classList.add('tint');
 }
 function team(t){
@@ -760,7 +760,7 @@ function teamInk(id){
   if (!m) return { bg: 'var(--blue)', ink: 'var(--blue)', on: '#fff' };
   const v = parseInt(m[1], 16), L = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
   const lum = .2126 * L(v >> 16 & 255) + .7152 * L(v >> 8 & 255) + .0722 * L(v & 255);
-  return { bg: c, ink: lum > .25 ? `color-mix(in srgb, ${c} 60%, #000)` : c, on: lum > .45 ? '#0E1A33' : '#fff' };
+  return { bg: c, ink: lum > .4 ? `color-mix(in srgb, ${c} 60%, #000)` : c, on: lum > .45 ? '#0E1A33' : '#fff' };
 }
 function gamePage(date, idx){
   const g0 = (GAMES[date] || [])[idx];
@@ -1014,7 +1014,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220022349';
+const BUILD = '20261220022522';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
