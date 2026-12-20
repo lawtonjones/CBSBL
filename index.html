@@ -338,6 +338,8 @@ html.tint .szarrow{color:var(--ta)}
 .mmid small.stat{color:#C0261A;font-weight:700}
 .src{font-size:13px;color:var(--muted);padding:28px 0 40px}
 html.tint,html.tint body{background:color-mix(in srgb,var(--tc) 9%,var(--bg))}
+html.tint.fulltop{background:var(--tc)}
+.topfill{display:none}
 html.tint .acc b,html.tint .seeall,html.tint .acchead .accbtn svg,html.tint .nextg .tag{color:var(--ta)}
 html.tint .seg button[aria-pressed=true]{background:var(--ta)}
 html.tint .nextg .dt{background:color-mix(in srgb,var(--tc) 14%,var(--card));color:var(--ta)}
@@ -373,9 +375,14 @@ html.tint .pl .no{background:color-mix(in srgb,var(--tc) 12%,var(--card));color:
   /* Colored headers start just below the phone's status-bar blur, so the text is clear and the edge is hidden in the blur */
   .hero,.thero{margin-top:calc(env(safe-area-inset-top) + 26px)}
   /* Full-height header: team color runs up behind the status bar and fades into the page at the bottom */
-  .hero.full{margin-top:0;padding-top:calc(env(safe-area-inset-top) + 26px);background:linear-gradient(to bottom,var(--hc) 0,var(--hc) calc(100% - 56px),color-mix(in srgb,var(--hc) 9%,var(--bg)) 100%)}
-  .hero.full .wrap{padding-bottom:52px}
-  .hero.full + .wrap > .sec:first-child{padding-top:0}
+  .hero.full{margin-top:0;padding-top:calc(env(safe-area-inset-top) + 26px);--pg:color-mix(in srgb,var(--hc) 9%,var(--bg));
+    background:linear-gradient(to bottom,var(--hc) 0,var(--hc) calc(100% - 96px),
+      color-mix(in srgb,var(--hc) 88%,var(--pg)) calc(100% - 80px),color-mix(in srgb,var(--hc) 68%,var(--pg)) calc(100% - 62px),
+      color-mix(in srgb,var(--hc) 44%,var(--pg)) calc(100% - 44px),color-mix(in srgb,var(--hc) 22%,var(--pg)) calc(100% - 26px),
+      color-mix(in srgb,var(--hc) 7%,var(--pg)) calc(100% - 10px),var(--pg) 100%)}
+  .hero.full .wrap{padding-bottom:104px}
+  .hero.full .topfill{display:block;position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--hc);z-index:60;pointer-events:none}
+  .hero.full + .wrap > .sec:first-child{padding-top:6px}
   .thero .wrap{padding-top:22px}
   .tile{width:72px;height:72px;border-radius:18px}.tile img{width:58px;height:58px}
   .id{gap:14px}.id h1{font-size:34px;line-height:1}.id p{font-size:13px}
@@ -539,7 +546,7 @@ function teamTint(c){
 function team(t){
   teamTint(t.color);
   const full = t.id === 'ucsb';   // trying the full-height header with a faded edge on UCSB first
-  if (full) topColor(t.color);
+  if (full) { topColor(t.color); document.documentElement.classList.add('fulltop'); }
   document.title = `${t.name} ${t.mascot} · CBSBL`;
   const acc = [[t.nat.length === 1 ? 'National title' : 'National titles', t.nat.length], ['College World Series', t.cws[0]], ['NCAA tournaments', t.ncaa[0]], ['Conference titles', t.ct[0]]].filter(a => a[1] > 0);
   const yr = [];
@@ -547,7 +554,7 @@ function team(t){
   if (t.cws[0]) yr.push(['College World Series', t.cws[1] ? chips(t.cws[1], 'cws') : `<p>${t.cws[0]} trips to Omaha, most recently 2026.</p>`]);
   if (t.ncaa[0]) yr.push(['NCAA tournament', t.ncaa[1] ? chips(t.ncaa[1]) : `<p>${t.ncaa[0]} appearances.</p>`]);
   if (t.ct[0]) yr.push(['Conference titles', t.ct[1] ? chips(t.ct[1], 'gold') : `<p>${t.ct[0]} titles across the Southwest Conference, Big 12 and SEC, most recently 2025.</p>`]);
-  app.innerHTML = `<section class="hero${isLight(t.color) ? ' light' : ''}${full ? ' full' : ''}" style="${full ? `--hc:${t.color}` : `background:${t.color}`}"><div class="wrap">
+  app.innerHTML = `<section class="hero${isLight(t.color) ? ' light' : ''}${full ? ' full' : ''}" style="${full ? `--hc:${t.color}` : `background:${t.color}`}">${full ? '<div class="topfill" aria-hidden="true"></div>' : ''}<div class="wrap">
     <a class="back" href="#${t.conf}">‹ All ${(CONFS.find(c => c[0] === t.conf) || CONFS[0])[1]} teams</a>
     <div class="id"><div class="tile"><img src="${t.logo}" alt="${esc(t.name)} logo"></div><div><h1 class="nm">${esc(t.name)} <span style="white-space:nowrap">${esc(t.mascot)}</span></h1><p>${recLine(t)}</p></div></div>
     <div class="note">Head coach: <b>${esc(t.coach)}</b><br>Home: ${esc(t.stadium)}</div></div></section>
@@ -1016,12 +1023,13 @@ function route(){
 }
 // The strip behind the phone's status bar matches the header under it (blue on Teams, team color on team pages)
 function topColor(c){
+  if (!c) document.documentElement.classList.remove('fulltop');
   document.documentElement.style.setProperty('--topbg', c || 'var(--bg)');
   let m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', c || '#F3F6FC');
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220023341';
+const BUILD = '20261220024104';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
