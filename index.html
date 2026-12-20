@@ -1006,7 +1006,7 @@ async function player(t, p){
   teamTint(t.color);
   document.title = `${p[1]} · ${t.name} · CBSBL`;
   const pos = POSNAME[p[2]] || p[2], cls = CLASSNAME[p[3]] || p[3];
-  const head = `<section class="hero${isLight(t.color) ? ' light' : ''}" style="background:${t.color}"><div class="wrap">
+  const head = `<section class="hero${isLight(t.color) ? ' light' : ''}${FLAIR[t.id] ? ' hasflair' : ''}" style="background:${t.color}">${flairTag(t)}<div class="wrap">
     <a class="back" href="#team-${t.id}">‹ ${esc(t.name)} roster</a>
     <div class="id"><div class="tile"><img src="${t.logo}" alt="${esc(t.name)} logo"></div><div><h1 class="nm">${esc(p[1])}</h1><p>${p[0] ? '#' + esc(p[0]) + ' · ' : ''}${esc(pos)}${cls ? ' · ' + esc(cls) : ''}</p></div></div>
     <div class="note">${p[4] ? `Bats/Throws: <b>${esc(p[4])}</b>` : ''}${p[4] && p[5] ? ' · ' : ''}${p[5] ? `${esc(p[5])}${p[6] ? ', ' + esc(p[6]) + ' lbs' : ''}` : ''}${p[7] ? `<br>Hometown: ${esc(p[7])}` : ''}</div></div></section>`;
@@ -1093,7 +1093,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220214121';
+const BUILD = '20261220230049';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
