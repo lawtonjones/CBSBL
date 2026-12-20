@@ -64,7 +64,7 @@ html.pinned .pinlock{display:none}
 </style>
 </head>
 <body>
-<script>try{if(localStorage.getItem('cbsblPin')==='77785b83b7420f38')document.documentElement.classList.add('pinned')}catch(e){}</script>
+<script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('pinned');try{if(localStorage.getItem('cbsblPin')==='77785b83b7420f38')document.documentElement.classList.add('pinned')}catch(e){}</script>
 <div class="pinlock" role="dialog" aria-modal="true" aria-label="Enter PIN"><img src="icon-180.png?v=2" alt=""><h1>Enter PIN</h1><p id="pinmsg">Enter the 3-digit PIN to open CBSBL</p><div class="pindots" aria-hidden="true"><i></i><i></i><i></i></div><div class="pinpad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button class="sp" tabindex="-1" aria-hidden="true"></button><button data-d="0">0</button><button class="del" aria-label="Delete">Delete</button></div></div>
 <style>
 .top{background:var(--blue);color:#fff}
@@ -1056,7 +1056,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220064505';
+const BUILD = '20261220064745';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
