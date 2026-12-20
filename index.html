@@ -1018,7 +1018,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220024943';
+const BUILD = '20261220030450';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
@@ -1039,12 +1039,17 @@ Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fet
 // each page opens at the top, and going back to a list puts you where you were
 const SCROLL = {}; let lastHash = location.hash || '#scores';
 const keepsPlace = h => !h || h === '#scores' || h === '#top25' || h === '#standings' || h === '#all' || /^#[a-z0-9]+$/.test(h) && !/^#(team|game)-/.test(h);
+// When the phone already animated the change (swiping back or forward with a finger), skip our fade,
+// or the page you swiped away from flashes back for a moment
+let swiped = false;
+addEventListener('popstate', e => { swiped = !!e.hasUAVisualTransition; });
 addEventListener('hashchange', () => {
+  const skipFade = swiped; swiped = false;
   SCROLL[lastHash] = scrollY;
   const to = location.hash || '#scores'; lastHash = to;
   const go = () => { group = 'all'; route(); window.scrollTo(0, keepsPlace(to) && SCROLL[to] != null ? SCROLL[to] : 0); };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (document.startViewTransition && !calm) document.startViewTransition(go); else go();
+  if (document.startViewTransition && !calm && !skipFade) document.startViewTransition(go); else go();
 });
 }
 document.addEventListener('click', e => { const a = e.target.closest('.accbtn'); if (a) { const open = a.getAttribute('aria-expanded') !== 'true'; a.setAttribute('aria-expanded', open); document.getElementById('years').hidden = !open; } });
