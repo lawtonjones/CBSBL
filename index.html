@@ -949,7 +949,8 @@ async function player(t, p){
       sections.push(`<section class="sec"><h2>Game log</h2><p class="flag">${season < 2027 ? `Game-by-game lines start with the 2027 season.` : `No games yet. Each game shows up here after it ends${past ? ', and the arrow next to 2027 Season shows last season' : ''}.`}</p></section>`);
     }
     const off = V.official, when = V.asof ? new Date(V.asof) : null;
-    const src = off ? `${season} season totals from ${esc(off.src)}'s official stats${V.extraGames ? `, plus ${V.extraGames} more ${V.extraGames === 1 ? 'game' : 'games'} from ESPN box scores` : ''}; game log from box scores.`
+    const src = off && off.kind === 'espn' ? `${season} season totals from ESPN box scores of ${V.teamGames || 'its'} ${esc(t.name)} games (${esc(t.name)} doesn't post season stats), so triples, sacrifice flies and caught stealing may be missing.`
+                    : off ? `${season} season totals from ${esc(off.src)}'s official stats${V.extraGames ? `, plus ${V.extraGames} more ${V.extraGames === 1 ? 'game' : 'games'} from ESPN box scores` : ''}; game log from box scores.`
                     : `${season} stats from ESPN box scores (${esc(t.name)}'s official stats couldn't be read).`;
     const tail = season < 2027 ? ''
                                : ' Updates after every game ESPN covers, and each night from the school\'s official stats.';
@@ -987,7 +988,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220013559';
+const BUILD = '20261220020259';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
