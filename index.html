@@ -789,12 +789,20 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && sc.cal) { sc.cal = 
 function isLight(c){ const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const v = parseInt(m[1], 16), L = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * L(v >> 16 & 255) + .7152 * L(v >> 8 & 255) + .0722 * L(v & 255) > .45; }
 // Header flair: an oversized school mark blended into the team header in a darker shade of the team color.
 // Add a school: put its mark (transparent PNG) at flair/<id>.png and add an entry here.
-const FLAIR = {
-  ucsb: { shade: 0.80 },   // Isla Vista palm-tree script   // Isla Vista palm-tree script
+const FLAIR = {   // a = logo width / height
+  ucsb: { a: 2.401 },   // Isla Vista palm-tree script
+  fla: { a: 2.677 }, miss: { a: 2.205 }, tenn: { a: 1.489 }, van: { a: 2.637 }, tex: { a: 2.502 },
+  uga: { a: 2.597 }, msst: { a: 1.771 }, tamu: { a: 2.079 }, lsu: { a: 2.935 }, ou: { a: 5.469 },
 };
-const shade = (c, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
-const flairTag = t => { const f = FLAIR[t.id]; if (!f) return '';
-  return `<div class="flair" aria-hidden="true" style="background:${shade(t.color, f.shade)};-webkit-mask-image:url(flair/${t.id}.png);mask-image:url(flair/${t.id}.png)"></div>`; };
+// shade < 1 darkens the team color; > 1 mixes in white (for near-black teams where darker wouldn't show)
+const shade = (c, f) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(f <= 1 ? v * f : v + (255 - v) * (f - 1)).toString(16).padStart(2, '0'); }).join('');
+const lum = c => { const v = [1, 3, 5].map(i => { const x = parseInt(c.slice(i, i + 2), 16) / 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+const flairColor = c => lum(c) < .03 ? '#' + [1, 3, 5].map(i => { const x = parseInt(c.slice(i, i + 2), 16); return Math.round(x + (255 - x) * .13).toString(16).padStart(2, '0'); }).join('') : shade(c, .8);
+// Size rule (set from UCSB): the mark is 117% of the card's width, unless that would make it taller than the card, then it's the card's height. Never stretched.
+const sizeFlair = () => document.querySelectorAll('.hero .flair').forEach(el => { const W = el.offsetWidth, H = el.offsetHeight, a = +el.dataset.a; if (!W || !a) return; const w = Math.min(W * 1.17, H * a); el.style.webkitMaskSize = el.style.maskSize = `${w}px ${w / a}px`; });
+addEventListener('resize', sizeFlair);
+const flairTag = t => { const f = FLAIR[t.id]; if (!f) return ''; requestAnimationFrame(() => requestAnimationFrame(sizeFlair));
+  return `<div class="flair" aria-hidden="true" data-a="${f.a}" style="background:${flairColor(t.color)};-webkit-mask-image:url(flair/${t.id}.png);mask-image:url(flair/${t.id}.png)"></div>`; };
 
 // National-title trophies Lawton made (trophy/cws<N>.png); other counts fall back to text
 const TROPHY = [1, 2, 3, 4, 5, 6, 7, 8, 12];
@@ -1069,7 +1077,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220080930';
+const BUILD = '20261220082756';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
