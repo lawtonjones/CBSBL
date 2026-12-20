@@ -99,6 +99,55 @@ def plain_tables(html):
     r = sidearm_old(fake.replace('>Name<', '>Player<'))
     return r
 
+# ---------- season stats PDF (schools whose site has no stats page, like South Carolina) ----------
+NUM = r'(\.\d{3}|\d\.\d{3})'
+BAT_RE = re.compile(r'^\s*(\d+)?\s*([A-Za-z][A-Za-z .\'\-,]+?)\s+' + NUM + r'\s+(\d+)-(\d+)\s+' + r'(\d+)\s+' * 8 + NUM + r'\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+' + NUM + r'\s+(\d+)\s+(\d+)\s+(\d+)-(\d+)')
+PIT_RE = re.compile(r'^\s*(\d+)?\s*([A-Za-z][A-Za-z .\'\-,]+?)\s+(\d+\.\d{2}|-+|INF)\s+(\d+)-(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)(?:/(\d+))?\s+(\d+)\s+(\d+\.\d)\s+' + r'(\d+)\s+' * 8 + NUM + r'\s+(\d+)\s+(\d+)')
+def season_pdf(site, base, season):
+    import subprocess, tempfile, urllib.request
+    pdfs = []
+    for p in [f'/schedule/season/{season}/', f'/schedule/season/{season}', '/schedule', '/stats']:
+        st, h = get(f'https://{site}{base}{p}'); wait()
+        pdfs += re.findall(r'https://[^"\'\s<>]+seasonstats[^"\'\s<>]*\.pdf', h.replace('\\/', '/'))
+        if pdfs: break
+    pdfs = sorted(set(u for u in pdfs if f'/{season}/' in u))
+    if not pdfs: return None
+    url = pdfs[-1]
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': UA})
+        with urllib.request.urlopen(req, timeout=60) as r: data = r.read(20_000_000)
+    except Exception: return None
+    f = tempfile.NamedTemporaryFile(suffix='.pdf', delete=False); f.write(data); f.close()
+    txt = subprocess.run(['pdftotext', '-layout', f.name, '-'], capture_output=True, text=True).stdout
+    # the first batting and pitching tables are the overall ones
+    bi = txt.find(' avg '); pi = txt.find(' era ')
+    if bi < 0: return None
+    bat_txt = txt[bi:pi if pi > bi else None]; pit_txt = txt[pi:] if pi > 0 else ''
+    nxt = pit_txt.find(' avg ', 10)
+    if nxt > 0: pit_txt = pit_txt[:nxt]
+    bat, pit = [], []
+    for line in bat_txt.splitlines():
+        m = BAT_RE.match(line)
+        if not m or m.group(2).strip().lower().startswith(('totals', 'opponents')): continue
+        g = m.groups()
+        bat.append((g[1].strip(), g[0], {'G': n(g[3]), 'GS': n(g[4]), 'AB': n(g[5]), 'R': n(g[6]), 'H': n(g[7]), '2B': n(g[8]), '3B': n(g[9]),
+                    'HR': n(g[10]), 'RBI': n(g[11]), 'BB': n(g[14]), 'HBP': n(g[15]), 'K': n(g[16]), 'SF': n(g[19]), 'SH': n(g[20]),
+                    'SB': n(g[21]), 'CS': max(n(g[22]) - n(g[21]), 0)}))
+    for line in pit_txt.splitlines():
+        m = PIT_RE.match(line)
+        if not m or m.group(2).strip().lower().startswith(('totals', 'opponents')): continue
+        g = m.groups()
+        pit.append((g[1].strip(), g[0], {'W': n(g[3]), 'L': n(g[4]), 'APP': n(g[5]), 'GS': n(g[6]), 'SV': n(g[10]), 'outs': ip_outs(g[11]),
+                    'H': n(g[12]), 'R': n(g[13]), 'ER': n(g[14]), 'BB': n(g[15]), 'K': n(g[16]), 'HR': n(g[19]), 'WP': n(g[21]), 'HBP': n(g[22])}))
+    rec = re.search(r'[Oo]verall[^0-9]{0,40}(\d+)-(\d+)', txt) or re.search(r'Record:\s*(\d+)-(\d+)', txt)
+    asof = re.search(r'as of ([A-Z][a-z]+ \d{1,2}, \d{4})', txt)
+    last = None
+    if asof:
+        try: last = datetime.strptime(asof.group(1), '%B %d, %Y').date().isoformat()
+        except Exception: pass
+    if not bat: return None
+    return {'bat': bat, 'pit': pit, 'games': (n(rec.group(1)) + n(rec.group(2))) if rec else 0, 'last': last, 'kind': 'pdf'}
+
 # ---------- WMT stats site ----------
 def heads(t): return [c.get('title') or c.get('label') for c in t.get('head') or []]
 def val(cell): v = cell.get('value'); return '' if v is None else str(v)
@@ -193,6 +242,9 @@ def read_team(t, site, season, state):
             except Exception: res = None
         if res and not res['bat'] and not res['pit']: res = None
     if not res:
+        try: res = season_pdf(site, base, season)
+        except Exception: res = None
+    if not res:
         w = wmt_season(site, base, season)
         if w:
             done = state.setdefault('wmtBox', {}).setdefault(t['id'], {})
@@ -243,14 +295,14 @@ def main(argv):
         season = season_for(tid, G)
         cur = load(P('stats', f'{tid}.json'), {}) or {}
         if cur.get('season') != season: archive(tid, cur); cur = {'season': season}
-        if not force and season < SEASON and cur.get('official'):
-            report['skipped'] += 1; continue          # last season's totals don't change; read them once
+        if not force and season < SEASON and cur.get('official') and cur.get('rosterN') == len(t['players']):
+            report['skipped'] += 1; continue          # last season's totals don't change; read again only when the roster changes
         if not site: report['failed'].append([tid, 'no site']); continue
         r, st = read_team(t, site, season, state)
         if not r:
             report['failed'].append([tid, st]); cur.setdefault('official', None)
         else:
-            cur.update({'season': season, 'off': r['off'], 'teamGames': r['teamGames'], 'offLast': r['last'],
+            cur.update({'season': season, 'rosterN': len(t['players']), 'off': r['off'], 'teamGames': r['teamGames'], 'offLast': r['last'],
                         'official': {'asof': datetime.now(timezone.utc).isoformat(timespec='minutes'), 'src': t['name'], 'kind': r['kind']},
                         'unmatched': r['unmatched']})
             if r.get('boxes'): cur['wmtLog'] = r['boxes']
