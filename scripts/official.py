@@ -10,7 +10,7 @@ games played since) with combine() in live_stats.py.
 
 Usage: python scripts/official.py [--force] [team ids...]
 """
-import re, sys, time
+import json, re, sys, time
 from datetime import datetime, timedelta, timezone
 from html import unescape
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
@@ -148,6 +148,30 @@ def season_pdf(site, base, season):
     if not bat: return None
     return {'bat': bat, 'pit': pit, 'games': (n(rec.group(1)) + n(rec.group(2))) if rec else 0, 'last': last, 'kind': 'pdf'}
 
+# ---------- last resort: add up the season's ESPN box scores ----------
+def espn_season(tid, season):
+    """Totals from every ESPN box score of the team's season (no triples, sac flies or caught stealing per player)."""
+    from live_stats import parse_summary, SUM_URL
+    E = load(P('scripts', 'espn_ids.json')); eid = E.get(tid)
+    if not eid: return None
+    st, txt = get(f'https://site.api.espn.com/apis/site/v2/sports/baseball/college-baseball/teams/{eid}/schedule?season={season}', accept='application/json')
+    if st != 200: return None
+    evs = [e for e in json.loads(txt).get('events', []) if (((e.get('competitions') or [{}])[0].get('status') or {}).get('type') or {}).get('completed')]
+    T = load(P('teams.json')); T = {t['id']: t for t in (T if isinstance(T, list) else list(T.values()))}
+    E2O = {str(v): k for k, v in E.items()}
+    logs = {}
+    for e in evs:
+        st, s = get(SUM_URL.format(e['id']), accept='application/json'); time.sleep(0.4)
+        if st != 200: continue
+        g = parse_summary(json.loads(s), E2O, T).get(tid)
+        if g: g['season'] = season; logs[g['ev']] = g
+    if not logs: return None
+    bat, pit = {}, {}
+    for g in logs.values():
+        for k, line in g['b'].items(): add(bat.setdefault(k, {}), line, BAT)
+        for k, line in g['p'].items(): add(pit.setdefault(k, {}), line, PIT)
+    return {'batKeyed': bat, 'pitKeyed': pit, 'games': len(logs), 'last': max(g['d'] for g in logs.values()), 'kind': 'espn', 'log': logs}
+
 # ---------- WMT stats site ----------
 def heads(t): return [c.get('title') or c.get('label') for c in t.get('head') or []]
 def val(cell): v = cell.get('value'); return '' if v is None else str(v)
@@ -256,6 +280,9 @@ def read_team(t, site, season, state):
                 for kk, line in g['p'].items(): add(pit.setdefault(kk, {}), line, PIT)
             res = {'bat': w['bat'], 'pitKeyed': pit, 'games': w['games'], 'kind': 'wmt',
                    'last': max((g['d'] for g in boxes.values() if g.get('d')), default=None), 'boxes': boxes}
+    if not res and season < SEASON:
+        try: res = espn_season(t['id'], season)
+        except Exception as e: print('espn season failed', t['id'], e); res = None
     if not res:
         return None, st
     off, unmatched = {}, []
@@ -268,8 +295,9 @@ def read_team(t, site, season, state):
         if k: off.setdefault(k, {})['pit'] = line
         else: unmatched.append(name)
     for k, line in (res.get('pitKeyed') or {}).items(): off.setdefault(k, {})['pit'] = line
+    for k, line in (res.get('batKeyed') or {}).items(): off.setdefault(k, {})['bat'] = line
     return {'off': off, 'teamGames': res['games'], 'last': res.get('last'), 'kind': res['kind'], 'unmatched': sorted(set(unmatched)),
-            'boxes': res.get('boxes')}, st
+            'boxes': res.get('boxes'), 'log': res.get('log')}, st
 
 def season_for(tid, G):
     """This season once the team has played in it, else last season (preseason pages show last year's totals)"""
@@ -306,6 +334,7 @@ def main(argv):
                         'official': {'asof': datetime.now(timezone.utc).isoformat(timespec='minutes'), 'src': t['name'], 'kind': r['kind']},
                         'unmatched': r['unmatched']})
             if r.get('boxes'): cur['wmtLog'] = r['boxes']
+            if r.get('log'): cur['log'] = r['log']
             report['read'] += 1
             if r['unmatched'] and season == SEASON: report['unmatched'][tid] = r['unmatched']   # last season's leftovers are players who moved on
         combine(t, cur)
