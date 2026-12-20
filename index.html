@@ -292,6 +292,13 @@ html.tint .szarrow{color:var(--ta)}
 .calhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calhd h2{font:700 26px 'Barlow Condensed',sans-serif;margin:0}
 .calhd button,.calfoot button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--blue);display:grid;place-items:center;cursor:pointer}
+.calttl{display:flex!important;align-items:center;gap:6px;width:auto!important;height:44px;padding:0 12px!important;border:0!important;background:none!important;color:var(--ink)!important;cursor:pointer}
+.calttl svg{color:var(--blue)}
+.calmon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 0 2px}
+.calmon button{height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.calmon button.today{border-color:var(--blue)}
+.calmon button.picked{color:var(--blue)}
+.calmon button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .calgrid .wd{text-align:center;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0}
 .calgrid button{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
@@ -771,14 +778,21 @@ function calHTML(){
   let cells = ['S','M','T','W','T','F','S'].map(w => `<span class="wd">${w}</span>`).join('') + '<span></span>'.repeat(first.getDay());
   for (let d = 1; d <= nd; d++) { const s = iso(new Date(cy, cm, d)), n = (GAMES[s] || []).length;
     cells += `<button data-pick="${s}" aria-pressed="${s === sc.date}" class="${n ? 'has' : 'none'}${s === t ? ' today' : ''}${s === t ? ' dotted' : ''}" aria-label="${MNS[cm]} ${d}${n ? ', ' + n + ' games' : ''}"><span>${d}</span><span class="dot"></span></button>`; }
-  return `<div class="calwrap" data-calbg="1"><div class="calbox" role="dialog" aria-modal="true" aria-label="Pick a date"><div class="calhd"><button data-mon="-1" aria-label="Previous month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h2>${MNS[cm]} ${cy}</h2><button data-mon="1" aria-label="Next month"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="calgrid">${cells}</div><div class="calfoot"><button class="caltoday" data-today="1">Today</button><button id="calclose" data-close="1">Done</button></div></div></div>`;
+  const arrow = (d, lab, p) => `<button ${sc.mp ? 'data-yr' : 'data-mon'}="${d}" aria-label="${sc.mp ? (d < 0 ? 'Previous year' : 'Next year') : lab}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="${p}"/></svg></button>`;
+  const title = `<button class="calttl" data-mpick="1" aria-expanded="${!!sc.mp}" aria-label="${sc.mp ? 'Back to days' : 'Choose a month'}"><h2>${sc.mp ? cy : MNS[cm] + ' ' + cy}</h2><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="${sc.mp ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}"/></svg></button>`;
+  const sel = pd(sc.date), now = new Date();
+  const months = MNS.map((m, i) => `<button data-m="${i}" aria-pressed="${i === cm}" class="${sel.getFullYear() === cy && sel.getMonth() === i ? 'picked' : ''}${now.getFullYear() === cy && now.getMonth() === i ? ' today' : ''}">${m.slice(0, 3)}</button>`).join('');
+  return `<div class="calwrap" data-calbg="1"><div class="calbox" role="dialog" aria-modal="true" aria-label="Pick a date"><div class="calhd">${arrow(-1, 'Previous month', 'M15 18l-6-6 6-6')}${title}${arrow(1, 'Next month', 'M9 6l6 6-6 6')}</div>${sc.mp ? `<div class="calmon">${months}</div>` : `<div class="calgrid">${cells}</div>`}<div class="calfoot"><button class="caltoday" data-today="1">Today</button><button id="calclose" data-close="1">Done</button></div></div></div>`;
 }
 app.addEventListener('click', e => {
   if (!/^#scores|^$/.test(location.hash) && location.hash !== '') return;
   const b = e.target.closest('button,[data-calbg]'); if (!b) return;
   if (b.dataset.day) { sc.date = b.dataset.day; scores(); }
   else if (b.dataset.filter) { sc.filter = b.dataset.filter; scores(); }
-  else if (b.dataset.cal) { const d = pd(sc.date); sc.cy = d.getFullYear(); sc.cm = d.getMonth(); sc.cal = true; scores(); }
+  else if (b.dataset.cal) { const d = pd(sc.date); sc.cy = d.getFullYear(); sc.cm = d.getMonth(); sc.cal = true; sc.mp = false; scores(); }
+  else if (b.dataset.mpick) { sc.mp = !sc.mp; scores(); }
+  else if (b.dataset.yr) { sc.cy += +b.dataset.yr; scores(); }
+  else if (b.dataset.m) { sc.cm = +b.dataset.m; sc.mp = false; scores(); }
   else if (b.dataset.mon) { sc.cm += +b.dataset.mon; if (sc.cm < 0) { sc.cm = 11; sc.cy--; } if (sc.cm > 11) { sc.cm = 0; sc.cy++; } scores(); }
   else if (b.dataset.today) { const d = new Date(); sc.date = todayStr(); sc.cy = d.getFullYear(); sc.cm = d.getMonth(); sc.cal = false; scores(); }
   else if (b.dataset.pick) { sc.date = b.dataset.pick; sc.cal = false; scores(); }
@@ -1079,7 +1093,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220210638';
+const BUILD = '20261220214121';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
