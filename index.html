@@ -31,6 +31,18 @@ button{font:inherit;color:inherit}
 html{-webkit-tap-highlight-color:transparent}
 a,button{touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Install prompt (phones, browser only) */
+.inst{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:60;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(14,26,51,.22);padding:14px 14px 14px 12px;display:flex;gap:12px;align-items:flex-start;animation:instUp .35s ease-out}
+.inst img{width:52px;height:52px;border-radius:12px;flex:none}
+.inst .tx{flex:1;min-width:0}
+.inst b{display:block;font-size:16px;margin-bottom:3px}
+.inst p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.inst p strong{color:var(--ink,inherit);font-weight:600}
+.inst .shr{display:inline-block;vertical-align:-3px;margin:0 1px}
+.inst .go{margin-top:10px;background:#1F4FD1;color:#fff;border:0;border-radius:10px;padding:9px 16px;font:600 14px Inter,sans-serif}
+.inst .x{background:none;border:0;padding:2px;margin:-2px -2px 0 0;color:#9AA4B8;flex:none}
+@keyframes instUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -1024,7 +1036,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220051436';
+const BUILD = '20261220054152';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
@@ -1060,6 +1072,32 @@ addEventListener('hashchange', () => {
 }
 document.addEventListener('click', e => { const a = e.target.closest('.accbtn'); if (a) { const open = a.getAttribute('aria-expanded') !== 'true'; a.setAttribute('aria-expanded', open); document.getElementById('years').hidden = !open; } });
 document.addEventListener('click', e => { const b = e.target.closest('.seeyr'); if (!b) return; const c = b.closest('div').parentElement.querySelector('.chips'); const o = c.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Show less' : 'See all ' + b.dataset.n; });
+// Prompt to add the app to the Home Screen (phones in a browser only)
+(() => {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (standalone || !phone) return;
+  let until = 0; try { until = +localStorage.getItem('cbsblInstallHide') || 0; } catch (e) {}
+  if (Date.now() < until) return;
+  const ios = !/Android/i.test(navigator.userAgent);
+  let deferred = null;
+  const shareIcon = '<svg class="shr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F4FD1" stroke-width="2" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>';
+  const show = () => {
+    if (document.querySelector('.inst')) return;
+    const d = document.createElement('div');
+    d.className = 'inst'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Get the CBSBL app');
+    d.innerHTML = `<img src="icon-180.png?v=2" alt=""><div class="tx"><b>Get the CBSBL app</b>${ios
+      ? `<p>In Safari, tap <strong>Share</strong> ${shareIcon} (or <strong>···</strong> then Share), then <strong>Add to Home Screen</strong>. It opens full screen like a real app.</p>`
+      : `<p>Add CBSBL to your Home Screen. It opens full screen like a real app.</p>${deferred ? '<button class="go">Install</button>' : '<p style="margin-top:4px">Tap the <strong>⋮</strong> menu, then <strong>Add to Home screen</strong>.</p>'}`}</div><button class="x" aria-label="Not now"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    const close = days => { d.remove(); try { localStorage.setItem('cbsblInstallHide', Date.now() + days * 864e5); } catch (e) {} };
+    d.querySelector('.x').onclick = () => close(7);
+    const go = d.querySelector('.go');
+    if (go) go.onclick = async () => { deferred.prompt(); await deferred.userChoice; close(30); };
+    document.body.appendChild(d);
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.querySelector('.inst')?.remove(); show(); });
+  setTimeout(show, 1500);
+})();
 </script>
 </body>
 </html>
