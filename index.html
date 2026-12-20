@@ -61,6 +61,10 @@ html.pinned .pinlock{display:none}
 .pinpad button:active{background:#1F4FD1;color:#fff}
 .pinpad button.del{background:none;font-size:15px;font-weight:600;color:#1F4FD1}
 .pinpad .sp{visibility:hidden}
+
+.hero.hasflair{position:relative;overflow:hidden;isolation:isolate}
+.hero .flair{position:absolute;z-index:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:left center;mask-position:left center}
+.hero.hasflair > .wrap{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -579,7 +583,7 @@ function team(t){
   if (t.cws[0]) yr.push(['College World Series', t.cws[1] ? chips(t.cws[1], 'cws') : `<p>${t.cws[0]} trips to Omaha, most recently 2026.</p>`]);
   if (t.ncaa[0]) yr.push(['NCAA tournament', t.ncaa[1] ? chips(t.ncaa[1]) : `<p>${t.ncaa[0]} appearances.</p>`]);
   if (t.ct[0]) yr.push(['Conference titles', t.ct[1] ? chips(t.ct[1], 'gold') : `<p>${t.ct[0]} titles across the Southwest Conference, Big 12 and SEC, most recently 2025.</p>`]);
-  app.innerHTML = `<section class="hero${isLight(t.color) ? ' light' : ''}" style="background:${t.color}"><div class="wrap">
+  app.innerHTML = `<section class="hero${isLight(t.color) ? ' light' : ''}${FLAIR[t.id] ? ' hasflair' : ''}" style="background:${t.color}">${flairTag(t)}<div class="wrap">
     <a class="back" href="#${t.conf}">‹ All ${(CONFS.find(c => c[0] === t.conf) || CONFS[0])[1]} teams</a>
     <div class="id"><div class="tile"><img src="${t.logo}" alt="${esc(t.name)} logo"></div><div><h1 class="nm">${esc(t.name)} <span style="white-space:nowrap">${esc(t.mascot)}</span></h1><p>${recLine(t)}</p></div></div>
     <div class="note">Head coach: <b>${esc(t.coach)}</b><br>Home: ${esc(t.stadium)}</div></div></section>
@@ -783,6 +787,15 @@ app.addEventListener('click', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && sc.cal) { sc.cal = false; scores(); } });
 // Game page title: "Men's College World Series Championship Final - Game 3" -> ["College World Series", "Championship Final - Game 3 · ESPN"]
 function isLight(c){ const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return false; const v = parseInt(m[1], 16), L = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * L(v >> 16 & 255) + .7152 * L(v >> 8 & 255) + .0722 * L(v & 255) > .45; }
+// Header flair: an oversized school mark blended into the team header in a darker shade of the team color.
+// Add a school: put its mark (transparent PNG) at flair/<id>.png and add an entry here.
+const FLAIR = {
+  ucsb: { left: '1%', top: '0', width: '112%', h: '100%', shade: 0.80 },   // stretched to fill the card like Lawton's reference   // Isla Vista palm-tree script
+};
+const shade = (c, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+const flairTag = t => { const f = FLAIR[t.id]; if (!f) return '';
+  return `<div class="flair" aria-hidden="true" style="left:${f.left};top:${f.top};width:${f.width};height:${f.h};background:${shade(t.color, f.shade)};-webkit-mask-image:url(flair/${t.id}.png);mask-image:url(flair/${t.id}.png)"></div>`; };
+
 // National-title trophies Lawton made (trophy/cws<N>.png); other counts fall back to text
 const TROPHY = [1, 2, 3, 4, 5, 6, 7, 8, 12];
 const trophyTag = t => !t.nat.length ? '' : TROPHY.includes(t.nat.length) ? `<img class="troph" src="trophy/cws${t.nat.length}.png" alt="${t.nat.length} national ${t.nat.length > 1 ? 'titles' : 'title'}">` : `<div class="stars">${t.nat.length}<small>${t.nat.length > 1 ? 'titles' : 'title'}</small></div>`;
@@ -1056,7 +1069,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220064745';
+const BUILD = '20261220074947';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
