@@ -116,6 +116,33 @@ a,button{touch-action:manipulation}
 .seeyr{border:0;background:transparent;color:var(--blue,#1F4FD1);font:700 12px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:3px;min-height:32px;padding:0}
 .seeyr[aria-expanded=true] svg{transform:rotate(180deg)}
 .chips span{font-size:12px;font-weight:600;background:var(--chip);color:var(--chipInk);border-radius:999px;padding:4px 9px}
+.pl{text-decoration:none;color:inherit}a.pl:hover{border-color:var(--blue)}
+a.pl .chev{margin-left:auto;flex:none}
+.sznav{display:flex;align-items:center;gap:2px;padding-top:22px}
+.sznav h2{margin:0;font-size:32px;line-height:1.1}
+.szarrow{width:28px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;padding:0;color:var(--blue);cursor:pointer}
+.szarrow.left{margin-left:-7px}
+html.tint .szarrow{color:var(--ta)}
+.sec.sznext{padding-top:12px}
+.szsub{margin:0 0 8px;font:700 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.pstat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 0;margin-top:10px}
+.pstat table{width:100%;border-collapse:collapse;table-layout:fixed}
+.pstat th{font:700 11px Inter,sans-serif;color:var(--muted);letter-spacing:.04em;padding:9px 0 2px}
+.pstat td{font:700 19px/1.1 'Barlow Condensed',sans-serif;text-align:center;padding:2px 0 10px;color:var(--ink)}
+.pstat tr.sep th{border-top:1px solid var(--line)}
+.glog{display:grid;gap:8px;margin-top:10px}
+.glog .gl{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.glog .d{width:40px;text-align:center;flex:none}
+.glog .d small{display:block;font:700 10px Inter,sans-serif;color:var(--muted);letter-spacing:.06em}
+.glog .d b{font:700 22px/1 'Barlow Condensed',sans-serif}
+.glog .o{flex:1;min-width:0}
+.glog .o div{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glog .o img{width:22px;height:22px;object-fit:contain;flex:none}
+.glog .o small{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glog .ln{text-align:right;flex:none;max-width:48%}
+.glog .ln b{display:block;font:700 20px/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.glog .ln small{font-size:11px;font-weight:600;color:var(--soft)}
+.glog .r{font-weight:700}.glog .r.w{color:#1E7B3A}.glog .r.l{color:#C62828}
 .chips .nat{background:light-dark(#F6E3A6,#4A3A0E);color:light-dark(#5A3E00,#F3D07A)}
 .chips .cws{background:var(--blue);color:#fff}
 .acchead .accbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;min-height:44px}
@@ -530,7 +557,7 @@ function team(t){
     document.getElementById('cnt').textContent = ps.length + ' players';
     document.getElementById('roster').innerHTML = ps.map(p => {
       const bits = [p[3], p[4] && 'B/T ' + p[4], p[5] && (p[5] + (p[6] ? ', ' + p[6] + ' lb' : '')), p[7]].filter(Boolean).join(' · ');
-      return `<div class="pl"><span class="no">${esc(p[0])}</span><div><b>${esc(p[1])}</b><i>${esc(p[2])}</i><small>${esc(bits)}</small></div></div>`;
+      return `<a class="pl" href="#player-${t.id}-${pkey(p[1])}"><span class="no">${esc(p[0])}</span><div><b>${esc(p[1])}</b><i>${esc(p[2])}</i><small>${esc(bits)}</small></div><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA4B8" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`;
     }).join('');
     app.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === group));
   };
@@ -835,6 +862,106 @@ function standings(conf){
     cview.innerHTML = k ? list(m, 'Results', `${m.length} ${m.length === 1 ? 'conference' : 'conferences'}`) : list(CONFS, 'All Conferences', `${CONFS.length} conferences · ${teams.length} programs`);
   });
 }
+
+// ---------- player pages ----------
+// Same key as scripts/stats_lib.py key(): "Rowan Kelly" -> "rowan-kelly"
+function pkey(name){
+  let s = ' ' + String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase() + ' ';
+  s = s.replace(/\s-\s*p\s/g, ' ');
+  if (s.includes(',')) { const i = s.indexOf(','); s = s.slice(i + 1) + ' ' + s.slice(0, i); }
+  return s.replace(/'/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w && !['jr','sr','ii','iii','iv','v'].includes(w)).join('-');
+}
+const STATS = {};
+async function teamStats(id){
+  if (STATS[id]) return STATS[id];
+  try { const r = await fetch(`stats/${id}.json`, { cache: 'no-cache' }); STATS[id] = r.ok ? await r.json() : {}; } catch (e) { STATS[id] = {}; }
+  return STATS[id];
+}
+const POSNAME = {OF:'Outfielder',LF:'Left fielder',CF:'Center fielder',RF:'Right fielder',C:'Catcher',INF:'Infielder','1B':'First baseman','2B':'Second baseman','3B':'Third baseman',SS:'Shortstop',DH:'Designated hitter',RHP:'Right-handed pitcher',LHP:'Left-handed pitcher',P:'Pitcher',UTL:'Utility',UT:'Utility'};
+const CLASSNAME = {'Fr.':'Freshman','So.':'Sophomore','Jr.':'Junior','Sr.':'Senior','Gr.':'Graduate','R-Fr.':'Redshirt freshman','R-So.':'Redshirt sophomore','R-Jr.':'Redshirt junior','R-Sr.':'Redshirt senior'};
+function statGrid(S, rows){ return `<div class="pstat"><table>${rows.map((ks, i) => `<tr${i ? ' class="sep"' : ''}><th>${ks.join('</th><th>')}</th></tr><tr>${ks.map(k => `<td>${esc(S[k] ?? 0)}</td>`).join('')}</tr>`).join('')}</table></div>`; }
+function tiles(S, list){ return `<div class="acc acc4">${list.map(a => `<div><b${String(S[a[0]] ?? 0).length > 4 ? ' style="font-size:24px;line-height:30px"' : ''}>${esc(S[a[0]] ?? 0)}</b><span>${a[1]}</span></div>`).join('')}</div>`; }
+function logRow(r, mode){
+  const [d0, oppId, oppName, ha, res, note, b, p] = r, d = pd(d0), o = oppId && teams.find(x => x.id === oppId);
+  let big = '', small = [];
+  if (mode === 'pit' && p) {
+    big = `${p.IP || (Math.floor((p.outs || 0) / 3) + '.' + (p.outs || 0) % 3)} IP`;
+    small = [`${p.ER || 0} ER`, `${p.K || 0} K`, p.BB ? `${p.BB} BB` : '', p.W ? 'W' : p.L ? 'L' : p.SV ? 'Save' : ''].filter(Boolean);
+  } else if (b) {
+    big = `${b.H || 0} for ${b.AB || 0}`;
+    small = [b.RBI ? `${b.RBI} RBI` : '', [b.HR ? (b.HR > 1 ? b.HR + ' HR' : 'HR') : '', b['3B'] ? '3B' : '', b['2B'] ? (b['2B'] > 1 ? b['2B'] + ' 2B' : '2B') : ''].filter(Boolean).join(', '),
+             b.BB ? (b.BB > 1 ? b.BB + ' BB' : 'BB') : '', b.SB ? (b.SB > 1 ? b.SB + ' SB' : 'SB') : '', b.K ? (b.K > 1 ? b.K + ' K' : 'K') : ''].filter(Boolean);
+  }
+  const short = String(note || '').split(' - ').pop();
+  return `<div class="gl"><div class="d"><small>${MON[d.getMonth()]}</small><b>${d.getDate()}</b></div>
+    <div class="o"><div>${esc(ha || 'vs')} ${o ? `<img src="${o.logo}" alt="">` : ''}${esc(o ? o.name : oppName || '')}</div><small>${res ? `<span class="r ${res[0] === 'W' ? 'w' : res[0] === 'L' ? 'l' : ''}">${esc(res)}</span>` : ''}${res && short ? ' · ' : ''}${esc(short)}</small></div>
+    <div class="ln"><b>${esc(big)}</b><small>${esc(small.join(' · '))}</small></div></div>`;
+}
+async function player(t, p){
+  teamTint(t.color);
+  document.title = `${p[1]} · ${t.name} · CBSBL`;
+  const pos = POSNAME[p[2]] || p[2], cls = CLASSNAME[p[3]] || p[3];
+  const head = `<section class="hero" style="background:${t.color}"><div class="wrap">
+    <a class="back" href="#team-${t.id}">‹ ${esc(t.name)} roster</a>
+    <div class="id"><div class="tile"><img src="${t.logo}" alt="${esc(t.name)} logo"></div><div><h1 class="nm">${esc(p[1])}</h1><p>${p[0] ? '#' + esc(p[0]) + ' · ' : ''}${esc(pos)}${cls ? ' · ' + esc(cls) : ''}</p></div></div>
+    <div class="note">${p[4] ? `Bats/Throws: <b>${esc(p[4])}</b>` : ''}${p[4] && p[5] ? ' · ' : ''}${p[5] ? `${esc(p[5])}${p[6] ? ', ' + esc(p[6]) + ' lbs' : ''}` : ''}${p[7] ? `<br>Hometown: ${esc(p[7])}` : ''}</div></div></section>`;
+  app.innerHTML = head + `<div class="wrap"><section class="sec"><p class="flag">Loading stats…</p></section></div>`;
+  const want = location.hash;
+  const T = await teamStats(t.id);
+  if (location.hash !== want) return;
+  const k = pkey(p[1]);
+  // Last season's totals stay available once the new season starts
+  // 2027 shows first; before the 2027 opener the team's file still holds 2026, so 2027 starts empty
+  let now = T, past = null;
+  if ((T.season || 2027) < 2027) { now = { season: 2027, players: {} }; if (T.players && T.players[k]) past = T; }
+  else { const A = await teamStats(`${t.id}-${T.season - 1}`); if (A.players && A.players[k]) past = A; }
+  if (location.hash !== want) return;
+  const views = [now].concat(past ? [past] : []);
+  let cur = 0;
+  const draw = () => {
+    const V = views[cur], E = (V.players || {})[k], season = V.season || 2027;
+    const pitcherFirst = isP(p[2]);
+    const sections = [];
+    const older = cur + 1 < views.length, newer = cur > 0;
+    sections.push(`<div class="sznav">${older ? `<button class="szarrow left" data-sv="${cur + 1}" aria-label="Show ${views[cur + 1].season} season"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>` : ''}<h2>${season} Season</h2>${newer ? `<button class="szarrow" data-sv="${cur - 1}" aria-label="Back to ${views[cur - 1].season} season"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}</div>`);
+    let bat = E && E.bat, pit = E && E.pit; const log = (E && E.log) || [];
+    if (!bat && !pit && season >= 2027) {   // nothing played yet: show the empty stat lines
+      if (isP(p[2])) pit = { APP: 0, GS: 0, W: 0, L: 0, SV: 0, IP: '0.0', H: 0, R: 0, ER: 0, BB: 0, K: 0, HR: 0, HBP: 0, WP: 0, ERA: '0.00', WHIP: '0.00', K9: '0.0', BB9: '0.0' };
+      else bat = { G: 0, AB: 0, R: 0, H: 0, '2B': 0, '3B': 0, HR: 0, RBI: 0, BB: 0, K: 0, HBP: 0, SB: 0, CS: 0, SF: 0, AVG: '.000', OBP: '.000', SLG: '.000', OPS: '.000' };
+    }
+    const blk = (mode) => {
+      if (mode === 'bat' && bat) return `<section class="sec sznext">${pit ? '<h3 class="szsub">Hitting</h3>' : ''}
+        ${tiles(bat, [['AVG','Batting avg'],['HR','Home runs'],['RBI','RBI'],['OPS','OPS']])}
+        ${statGrid(bat, [['G','AB','R','H','2B','3B','HR','RBI'],['BB','K','HBP','SB','CS','OBP','SLG','SF']])}</section>`;
+      if (mode === 'pit' && pit) return `<section class="sec sznext">${bat ? '<h3 class="szsub">Pitching</h3>' : ''}
+        ${tiles(pit, [['ERA','ERA'],['W','Wins'],['K','Strikeouts'],['IP','Innings']])}
+        ${statGrid({...pit, 'W-L': `${pit.W || 0}-${pit.L || 0}`}, [['APP','GS','W-L','SV','IP','H','R','ER'],['BB','K','HR','HBP','WP','WHIP','K9','BB9']])
+          .replace('<th>K9</th>', '<th>K/9</th>').replace('<th>BB9</th>', '<th>BB/9</th>')}</section>`;
+      return '';
+    };
+    (pitcherFirst ? ['pit', 'bat'] : ['bat', 'pit']).forEach(m => sections.push(blk(m)));
+    if (!bat && !pit) sections.push(`<section class="sec sznext"><p class="flag">${season >= 2027 ? `${esc(p[1])} hasn't played yet this season. His ${season} stats show up here after his first game${past ? ', and the arrow shows last season' : ''}.` : `${esc(p[1])} didn't play for ${esc(t.name)} in ${season}.`}</p></section>`);
+    if (log.length) {
+      const mode = pitcherFirst && pit ? 'pit' : bat ? 'bat' : 'pit';
+      sections.push(`<section class="sec"><div class="shead"><h2>Game log</h2>${log.length > 5 ? `<button class="seeall" id="glmore" aria-expanded="false">See all ${log.length}</button>` : ''}</div>
+        <div class="glog">${log.slice(0, 5).map(r => logRow(r, mode)).join('')}</div><div class="glog" id="glrest" hidden>${log.slice(5).map(r => logRow(r, mode)).join('')}</div></section>`);
+    } else {
+      sections.push(`<section class="sec"><h2>Game log</h2><p class="flag">${season < 2027 ? `Game-by-game lines start with the 2027 season.` : `No games yet. Each game shows up here after it ends${past ? ', and the arrow next to 2027 Season shows last season' : ''}.`}</p></section>`);
+    }
+    const off = V.official, when = V.asof ? new Date(V.asof) : null;
+    const src = off ? `${season} season totals from ${esc(off.src)}'s official stats${V.extraGames ? `, plus ${V.extraGames} more ${V.extraGames === 1 ? 'game' : 'games'} from ESPN box scores` : ''}; game log from box scores.`
+                    : `${season} stats from ESPN box scores (${esc(t.name)}'s official stats couldn't be read).`;
+    const tail = season < 2027 ? ''
+                               : ' Updates after every game ESPN covers, and each night from the school\'s official stats.';
+    if (!E && season >= 2027) { sections.push(`<p class="src">2027 stats start with the first game in February and update after every game ESPN covers, and each night from the school's official stats.</p>`); }
+    else sections.push(`<p class="src">${src}${when && season >= 2027 ? ` Updated ${when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}.` : ''}${tail}</p>`);
+    app.innerHTML = head + `<div class="wrap">${sections.join('')}</div>`;
+    app.querySelectorAll('[data-sv]').forEach(btn => btn.onclick = () => { cur = +btn.dataset.sv; draw(); });
+    const more = document.getElementById('glmore');
+    if (more) more.onclick = () => { const r = document.getElementById('glrest'), o = r.hidden; r.hidden = !o; more.setAttribute('aria-expanded', o); more.textContent = o ? 'Show fewer' : `See all ${log.length}`; };
+  };
+  draw();
+}
 function route(){
   teamTint(null);
   clearInterval(LIVE.timer);
@@ -847,6 +974,8 @@ function route(){
   if (/^#standings/.test(h)) { standings(h.slice(11)); window.scrollTo(0, 0); return; }
   const gm = location.hash.match(/^#game-(\d{4}-\d\d-\d\d)-(\d+)$/);
   if (gm) { sc.lineup = 'away'; gamePage(gm[1], +gm[2]); window.scrollTo(0, 0); return; }
+  const pm = location.hash.match(/^#player-([a-z]+)-([a-z-]+)$/); const pt = pm && teams.find(x => x.id === pm[1]); const pp = pt && pt.players.find(q => pkey(q[1]) === pm[2]);
+  if (pp) { window.scrollTo(0, 0); player(pt, pp); return; }
   const m = location.hash.match(/^#team-([a-z]+)$/);
   const t = m && teams.find(x => x.id === m[1]);
   if (t) { team(t); window.scrollTo(0, 0); } else list((location.hash || '#all').slice(1));
@@ -858,7 +987,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261219190005';
+const BUILD = '20261220013330';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
