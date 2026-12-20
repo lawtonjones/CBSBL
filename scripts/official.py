@@ -278,6 +278,11 @@ def read_team(t, site, season, state):
             pit = {}
             for g in boxes.values():
                 for kk, line in g['p'].items(): add(pit.setdefault(kk, {}), line, PIT)
+            if not boxes and season < SEASON:      # no box scores on the school site (Clemson, Notre Dame): pitching from ESPN's
+                try:
+                    e = espn_season(t['id'], season)
+                    if e: pit = e['pitKeyed']
+                except Exception as ex: print('espn pitching failed', t['id'], ex)
             res = {'bat': w['bat'], 'pitKeyed': pit, 'games': w['games'], 'kind': 'wmt',
                    'last': max((g['d'] for g in boxes.values() if g.get('d')), default=None), 'boxes': boxes}
     if not res and season < SEASON:
@@ -286,7 +291,7 @@ def read_team(t, site, season, state):
     if not res:
         return None, st
     off, unmatched = {}, []
-    for name, num, line in res['bat']:
+    for name, num, line in res.get('bat', []):
         k = roster.match(name, num)
         if k: off.setdefault(k, {})['bat'] = line
         else: unmatched.append(name)
