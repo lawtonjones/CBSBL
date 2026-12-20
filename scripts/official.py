@@ -227,7 +227,7 @@ def main(argv):
         site = SITES.get(tid)
         season = season_for(tid, G)
         cur = load(P('stats', f'{tid}.json'), {}) or {}
-        if cur.get('season') != season: cur = {'season': season}
+        if cur.get('season') != season: archive(tid, cur); cur = {'season': season}
         if not force and season < SEASON and cur.get('official'):
             report['skipped'] += 1; continue          # last season's totals don't change; read them once
         if not site: report['failed'].append([tid, 'no site']); continue
@@ -243,6 +243,7 @@ def main(argv):
             if r['unmatched'] and season == SEASON: report['unmatched'][tid] = r['unmatched']   # last season's leftovers are players who moved on
         combine(t, cur)
         save(P('stats', f'{tid}.json'), cur)
+        archive(tid, cur)          # last season's totals also kept on their own for the season toggle
         save(P('stats', '_state.json'), state)
         print(tid, season, 'ok' if r else f'failed ({st})', len(cur.get('players', {})), 'players', flush=True)
     save(P('stats', '_report.json'), {**report, 'at': datetime.now(timezone.utc).isoformat(timespec='minutes')})

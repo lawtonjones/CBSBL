@@ -124,3 +124,9 @@ def add(tot, line, keys):
     for k in keys:
         if k in line: tot[k] = tot.get(k, 0) + (line[k] or 0)
     return tot
+
+def archive(tid, cur):
+    """Keep a finished season for the player page's season toggle: stats/<team>-<season>.json"""
+    season = cur.get('season')
+    if not season or season >= SEASON or not cur.get('players'): return
+    save(P('stats', f'{tid}-{season}.json'), {k: cur[k] for k in ('season', 'players', 'official', 'teamGames', 'extraGames', 'asof') if k in cur})

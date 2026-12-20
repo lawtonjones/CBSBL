@@ -142,7 +142,7 @@ def main(argv):
             for tid, g in parse_summary(json.loads(s), E2O, T).items():
                 cur = curs[tid]
                 if cur.get('season') != SEASON and g['d'] >= f'{SEASON}-01-01':
-                    cur = {'season': SEASON}                       # first game of the new season: last year's totals step aside
+                    archive(tid, cur); cur = {'season': SEASON}   # first game of the new season: last year's totals are kept for the toggle
                 g['season'] = int(g['d'][:4])
                 cur.setdefault('log', {})[g['ev']] = g
                 changed[tid] = cur
