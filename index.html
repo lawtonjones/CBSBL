@@ -688,7 +688,7 @@ function scores(){
   document.title = 'CBSBL Scores';
   if (!sc.date) sc.date = defaultDate();
   const sel = sc.date, sd = pd(sel), ws = wkStart(sel), t = todayStr(), f = sc.filter;
-  const mobTop = `<div class="mobtop"><img src="logo.png" alt="CBSBL"><span>2027 SEASON</span></div>`;
+  const mobTop = `<div class="mobtop"><img src="logo.png" alt="CBSBL"></div>`;
   const days = [0,1,2,3,4,5,6].map(i => { const d = new Date(ws); d.setDate(ws.getDate() + i); const s = iso(d), n = LIVE.day[s] ? (GAMES[s] || []).filter(g => liveOf(s, g)).length : (GAMES[s] || []).filter(g => g[12]).length;
     return `<button data-day="${s}" aria-pressed="${s === sel}" class="${n ? 'has' : 'none'}${s === t || (n && s < t) ? ' dotted' : ''}" aria-label="${DLS[d.getDay()]} ${MNS[d.getMonth()]} ${d.getDate()}, ${n ? n + ' games' : 'no games'}"><span class="dw">${DLS[d.getDay()].slice(0, 3).toUpperCase()}</span><span class="dn">${d.getDate()}</span><span class="dot"></span></button>`; }).join('');
   const calBtn = (dir) => `<button class="cal" data-cal="1" aria-label="${dir < 0 ? 'Earlier' : 'Later'} dates: open calendar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="${dir < 0 ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'}"/></svg>Calendar</button>`;
@@ -1018,7 +1018,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220030450';
+const BUILD = '20261220030930';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
