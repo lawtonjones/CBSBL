@@ -43,9 +43,29 @@ a,button{touch-action:manipulation}
 .inst .go{margin-top:10px;background:#1F4FD1;color:#fff;border:0;border-radius:10px;padding:9px 16px;font:600 14px Inter,sans-serif}
 .inst .x{background:none;border:0;padding:2px;margin:-2px -2px 0 0;color:#9AA4B8;flex:none}
 @keyframes instUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+/* PIN lock */
+.pinlock{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);color:#0E1A33;font-family:Inter,sans-serif;-webkit-user-select:none;user-select:none}
+html.pinned .pinlock{display:none}
+.pinlock img{width:84px;height:84px;border-radius:50%;margin-bottom:18px}
+.pinlock h1{font-size:24px;margin:0 0 6px;font-weight:800}
+.pinlock p{margin:0 0 22px;font-size:14px;color:#5B6680;min-height:18px}
+.pinlock p.err{color:#C8102E}
+.pindots{display:flex;gap:18px;margin-bottom:34px}
+.pindots i{width:16px;height:16px;border-radius:50%;border:2px solid #1F4FD1;display:block;transition:background .12s}
+.pindots i.on{background:#1F4FD1}
+.pindots.shake{animation:pinShake .4s}
+@keyframes pinShake{0%,100%{transform:none}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pinpad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px}
+.pinpad button{width:76px;height:76px;border-radius:50%;border:0;background:#EEF2FB;color:#0E1A33;font:500 30px Inter,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pinpad button:active{background:#1F4FD1;color:#fff}
+.pinpad button.del{background:none;font-size:15px;font-weight:600;color:#1F4FD1}
+.pinpad .sp{visibility:hidden}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('cbsblPin')==='77785b83b7420f38')document.documentElement.classList.add('pinned')}catch(e){}</script>
+<div class="pinlock" role="dialog" aria-modal="true" aria-label="Enter PIN"><img src="icon-180.png?v=2" alt=""><h1>Enter PIN</h1><p id="pinmsg">Enter the 3-digit PIN to open CBSBL</p><div class="pindots" aria-hidden="true"><i></i><i></i><i></i></div><div class="pinpad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button class="sp" tabindex="-1" aria-hidden="true"></button><button data-d="0">0</button><button class="del" aria-label="Delete">Delete</button></div></div>
 <style>
 .top{background:var(--blue);color:#fff}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px}
@@ -1036,7 +1056,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220054152';
+const BUILD = '20261220064505';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
@@ -1072,6 +1092,35 @@ addEventListener('hashchange', () => {
 }
 document.addEventListener('click', e => { const a = e.target.closest('.accbtn'); if (a) { const open = a.getAttribute('aria-expanded') !== 'true'; a.setAttribute('aria-expanded', open); document.getElementById('years').hidden = !open; } });
 document.addEventListener('click', e => { const b = e.target.closest('.seeyr'); if (!b) return; const c = b.closest('div').parentElement.querySelector('.chips'); const o = c.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.firstChild.textContent = o ? 'Show less' : 'See all ' + b.dataset.n; });
+// PIN lock (asks once per device; this keeps casual visitors out, it is not real security)
+(() => {
+  const H = '77785b83b7420f38e0dcf7bb5401eb98cd922f4af5fd8a18b838e8e3ff88eba3';
+  const box = document.querySelector('.pinlock'); if (!box || document.documentElement.classList.contains('pinned')) return;
+  const dots = box.querySelectorAll('.pindots i'), msg = document.getElementById('pinmsg');
+  let code = '';
+  const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i < code.length));
+  const hash = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const check = async () => {
+    if (await hash('cbsbl:' + code) === H) {
+      try { localStorage.setItem('cbsblPin', H.slice(0, 16)); } catch (e) {}
+      document.documentElement.classList.add('pinned'); document.dispatchEvent(new Event('cbsbl-unlocked'));
+    } else {
+      const w = box.querySelector('.pindots'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
+      msg.textContent = 'Wrong PIN. Try again.'; msg.className = 'err';
+      setTimeout(() => { code = ''; paint(); }, 350);
+    }
+  };
+  const press = d => { if (code.length >= 3) return; code += d; paint(); if (code.length === 3) setTimeout(check, 120); };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('del')) { code = code.slice(0, -1); paint(); } else if (b.dataset.d) press(b.dataset.d);
+  });
+  addEventListener('keydown', e => {
+    if (document.documentElement.classList.contains('pinned')) return;
+    if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') { code = code.slice(0, -1); paint(); }
+  });
+})();
+
 // Prompt to add the app to the Home Screen (phones in a browser only)
 (() => {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -1095,8 +1144,8 @@ document.addEventListener('click', e => { const b = e.target.closest('.seeyr'); 
     if (go) go.onclick = async () => { deferred.prompt(); await deferred.userChoice; close(30); };
     document.body.appendChild(d);
   };
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.querySelector('.inst')?.remove(); show(); });
-  setTimeout(show, 1500);
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; document.querySelector('.inst')?.remove(); if (document.documentElement.classList.contains('pinned')) show(); });
+  if (document.documentElement.classList.contains('pinned')) setTimeout(show, 1500); else document.addEventListener('cbsbl-unlocked', () => setTimeout(show, 1500), {once: true});
 })();
 </script>
 </body>
