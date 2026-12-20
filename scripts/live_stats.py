@@ -88,6 +88,9 @@ def combine(t, cur):
     """Displayed totals = official totals + ESPN games after the last game they include (ESPN alone if no official)."""
     off = cur.get('off') or {}
     last = cur.get('offLast') if cur.get('official') else None
+    if cur.get('official') and not last:          # school stats with no game dates: count ESPN games from the day before they were read
+        try: last = (datetime.fromisoformat(cur['official']['asof']) - timedelta(hours=8) - timedelta(days=1)).date().isoformat()
+        except Exception: last = None
     has_off = bool(cur.get('official')) and bool(off)
     log = cur.get('log') or {}
     extra = [g for g in log.values() if g.get('season', cur['season']) == cur['season'] and (not has_off or (last and g['d'] > last))]
