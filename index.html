@@ -350,7 +350,7 @@ html.tint .pl .no{background:color-mix(in srgb,var(--tc) 12%,var(--card));color:
   .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
   .bnav a{flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none}
   .bnav a[aria-current=page]{color:var(--blue)}
-  .mobtop{display:flex;align-items:center;justify-content:space-between;padding:calc(30px + env(safe-area-inset-top)) 0 0}
+  .mobtop{display:flex;align-items:center;justify-content:center;padding:calc(30px + env(safe-area-inset-top)) 0 0}
   .mobtop img{width:44px;height:44px;border-radius:50%;display:block}
   .mobtop span{font:700 10px Inter,sans-serif;letter-spacing:.12em;color:var(--blue);border:1px solid light-dark(#B9C8F2,#2E4A99);border-radius:999px;padding:4px 10px}
   .wrap{padding:0 16px}
@@ -1018,7 +1018,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220030930';
+const BUILD = '20261220031128';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
