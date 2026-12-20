@@ -63,7 +63,7 @@ html.pinned .pinlock{display:none}
 .pinpad .sp{visibility:hidden}
 
 .hero.hasflair{position:relative;overflow:hidden;isolation:isolate}
-.hero .flair{position:absolute;inset:0;z-index:0;pointer-events:none;-webkit-mask-size:auto 80%;mask-size:auto 80%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.hero .flair{position:absolute;inset:0;z-index:0;pointer-events:none;-webkit-mask-size:auto 88%;mask-size:auto 88%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
 .hero.hasflair > .wrap{position:relative;z-index:1}
 </style>
 </head>
@@ -1069,7 +1069,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261220080805';
+const BUILD = '20261220080930';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
