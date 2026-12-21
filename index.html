@@ -68,6 +68,25 @@ html.pinned .pinlock{display:none}
 </style>
 </head>
 <body>
+<style>
+/* Opening animation: once per launch (sessionStorage is cleared when the app is force-closed; reloads and app switching keep it) */
+.splash{position:fixed;inset:0;z-index:10000;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 16px),
+    radial-gradient(ellipse 80% 48% at 50% 60%,rgba(90,140,255,.32),rgba(90,140,255,0) 70%),
+    linear-gradient(#2356DB,#0F2A78);
+  transition:opacity .6s ease}
+.splash img{position:absolute;left:50%;top:46%;width:178px;height:178px;margin:-89px 0 0 -89px;opacity:0;transform:scale(.55);
+  animation:splashIn .7s .2s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes splashIn{0%{opacity:0;transform:scale(.55)}38%{opacity:1}100%{opacity:1;transform:scale(1)}}
+.splash.out{opacity:0}
+.splash.out img{transform:scale(1.06);transition:transform .6s ease}
+@media (prefers-reduced-motion:reduce){.splash img{animation:none;opacity:1;transform:none}}
+</style>
+<div class="splash" aria-hidden="true"><img src="splash-logo.png" alt=""></div>
+<script>(function(){var el=document.querySelector('.splash');var seen=false;try{seen=sessionStorage.getItem('cbsblSplash')==='1'}catch(e){}
+if(seen){el.remove();return}
+setTimeout(function(){try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)},1900)})();</script>
 <script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('pinned');try{if(localStorage.getItem('cbsblPin')==='77785b83b7420f38')document.documentElement.classList.add('pinned')}catch(e){}</script>
 <div class="pinlock" role="dialog" aria-modal="true" aria-label="Enter PIN"><img src="icon-180.png?v=2" alt=""><h1>Enter PIN</h1><p id="pinmsg">Enter the 3-digit PIN to open CBSBL</p><div class="pindots" aria-hidden="true"><i></i><i></i><i></i></div><div class="pinpad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button class="sp" tabindex="-1" aria-hidden="true"></button><button data-d="0">0</button><button class="del" aria-label="Delete">Delete</button></div></div>
 <style>
@@ -1102,7 +1121,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261221011957';
+const BUILD = '20261221165203';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
