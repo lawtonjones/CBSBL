@@ -98,7 +98,10 @@ html.pinned .pinlock{display:none}
 // The opening screen doubles as the loading screen: it stays up until the teams have loaded.
 // First launch: full logo animation, at least 1.9 s. Later loads (reloads, updates): the logo is already in place, shown only if loading takes a moment.
 var t0=Date.now(),min=seen?0:1900,ready=false,done=false;if(seen)el.classList.add('quick');
-function hide(){if(done)return;done=true;try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)}
+// status bar matches the opening screen while it's up (no white or blue flash at the top)
+window.__splashUp=true;if(!seen)bar('#2356DB');else setTimeout(function(){if(!done)bar('#2356DB')},150);
+function bar(c){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}
+function hide(){if(done)return;done=true;window.__splashUp=false;bar(window.__topMeta||'#F3F6FC');try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)}
 function check(){if(ready&&Date.now()-t0>=min)hide();else if(ready)setTimeout(hide,min-(Date.now()-t0))}
 setTimeout(function(){if(!done)el.classList.add('pulsing')},seen?150:900);   // after the pop-in, the logo pulses until the app is ready
 window.cbsblReady=function(){if(ready)return;ready=true;check()};
@@ -1155,11 +1158,12 @@ function route(){
 // The strip behind the phone's status bar matches the header under it (blue on Teams, team color on team pages)
 function topColor(c){
   document.documentElement.style.setProperty('--topbg', c || 'var(--bg)');
-  let m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', c || '#F3F6FC');
+  window.__topMeta = c || '#F3F6FC';   // while the opening screen is up it owns the status-bar color; it hands this back when it fades
+  let m = document.querySelector('meta[name=theme-color]'); if (m && !window.__splashUp) m.setAttribute('content', window.__topMeta);
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222050239';
+const BUILD = '20261222050547';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
