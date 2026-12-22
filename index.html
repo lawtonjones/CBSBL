@@ -867,7 +867,7 @@ const sizeFlair = () => document.querySelectorAll('.hero .flair').forEach(el => 
   // show it once it's sized and its image is on the phone (instantly if already downloaded, otherwise a soft fade-in)
   if (!el.classList.contains('ready')) loadFlair(el.dataset.u || tid).then(() => el.classList.add('ready')); });
 // Header logos: small files, all downloaded quietly in the background once the app is up, so team pages open with theirs already there
-const FLV = 3, FL_OK = {}, FL_P = {};
+const FLV = 4, FL_OK = {}, FL_P = {};
 const flairUrl = id => `flair/${id}.png?v=${FLV}`;   // id may be a second layer such as 'orst_2'
 const loadFlair = id => FL_P[id] || (FL_P[id] = new Promise(res => { const im = new Image(); im.onload = im.onerror = () => { FL_OK[id] = 1; res(); }; im.src = flairUrl(id); }));
 const preloadFlair = () => { const ids = Object.keys(FLAIR).flatMap(id => FLAIR[id].l2 ? [id, id + '_2'] : [id]); let i = 0; const next = () => { if (i < ids.length) loadFlair(ids[i++]).then(next); }; for (let n = 0; n < 4; n++) next(); };
@@ -1152,7 +1152,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222042843';
+const BUILD = '20261222043158';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
