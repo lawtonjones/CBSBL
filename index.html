@@ -843,7 +843,7 @@ const FLAIR = {   // a = logo width / height
   ala: { a: 1.763, k: 1.17, y: '20%' },   // k = width as a share of the card, for logos whose letters would look small at full height
   sc: { a: 2.24 }, aub: { a: 1.947 }, miz: { a: 6.301 }, ark: { a: 2.236 }, uk: { a: 1.874 }, usc: { a: 2.677 },
   ucla: { a: 2.052 },
-  vt: { a: 2.988 }, pitt: { a: 1.787 }, clem: { a: 1.846 }, unc: { a: 1.991 }, cal: { a: 1.245 }, duke: { a: 2.579 }, nd: { a: 1.68 },
+  vt: { a: 2.988, c: '#450022' }, pitt: { a: 1.787 }, clem: { a: 1.846 }, unc: { a: 1.991, c: '#6498D0' }, cal: { a: 1.245 }, duke: { a: 2.579 }, nd: { a: 1.68, c: '#08182C' },   // c = a set darker shade of the team color (same hue)
 };
 // shade < 1 darkens the team color; > 1 mixes in white (for near-black teams where darker wouldn't show)
 const shade = (c, f) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(f <= 1 ? v * f : v + (255 - v) * (f - 1)).toString(16).padStart(2, '0'); }).join('');
@@ -862,7 +862,7 @@ const sizeFlair = () => document.querySelectorAll('.hero .flair').forEach(el => 
 new MutationObserver(() => requestAnimationFrame(sizeFlair)).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
 addEventListener('resize', sizeFlair);
 const flairTag = (t, home) => { const f = FLAIR[t.id]; if (!f) return ''; requestAnimationFrame(() => requestAnimationFrame(sizeFlair));
-  return `<div class="flair" aria-hidden="true" data-a="${f.a}" data-t="${t.id}"${home ? ' data-home="1"' : ''}${f.k ? ` data-k="${f.k}"` : ''}${f.y ? ` data-y="${f.y}"` : ''} style="background:${flairColor(t.color)};-webkit-mask-image:url(flair/${t.id}.png);mask-image:url(flair/${t.id}.png)"></div>`; };
+  return `<div class="flair" aria-hidden="true" data-a="${f.a}" data-t="${t.id}"${home ? ' data-home="1"' : ''}${f.k ? ` data-k="${f.k}"` : ''}${f.y ? ` data-y="${f.y}"` : ''} style="background:${f.c || flairColor(t.color)};-webkit-mask-image:url(flair/${t.id}.png);mask-image:url(flair/${t.id}.png)"></div>`; };
 
 // National-title trophies Lawton made (trophy/cws<N>.png); other counts fall back to text
 const TROPHY = [1, 2, 3, 4, 5, 6, 7, 8, 12];
@@ -1137,7 +1137,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222023532';
+const BUILD = '20261222024039';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
