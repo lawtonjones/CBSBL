@@ -80,13 +80,22 @@ html.pinned .pinlock{display:none}
   animation:splashIn .7s .2s cubic-bezier(.34,1.56,.64,1) forwards}
 @keyframes splashIn{0%{opacity:0;transform:scale(.55)}38%{opacity:1}100%{opacity:1;transform:scale(1)}}
 .splash.out{opacity:0}
+.splash.quick{opacity:0;animation:splashQuick .25s .15s forwards;transition:opacity .35s ease}
+.splash.quick img{animation:none;opacity:1;transform:none}
+.splash.quick.out{animation:none;opacity:0}
+@keyframes splashQuick{to{opacity:1}}
 .splash.out img{transform:scale(1.06);transition:transform .6s ease}
 @media (prefers-reduced-motion:reduce){.splash img{animation:none;opacity:1;transform:none}}
 </style>
 <div class="splash" aria-hidden="true"><img src="splash-logo.png" alt=""></div>
 <script>(function(){var el=document.querySelector('.splash');var seen=false;try{seen=sessionStorage.getItem('cbsblSplash')==='1'}catch(e){}
-if(seen){el.remove();return}
-setTimeout(function(){try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)},1900)})();</script>
+// The opening screen doubles as the loading screen: it stays up until the teams have loaded.
+// First launch: full logo animation, at least 1.9 s. Later loads (reloads, updates): the logo is already in place, shown only if loading takes a moment.
+var t0=Date.now(),min=seen?0:1900,ready=false,done=false;if(seen)el.classList.add('quick');
+function hide(){if(done)return;done=true;try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)}
+function check(){if(ready&&Date.now()-t0>=min)hide();else if(ready)setTimeout(hide,min-(Date.now()-t0))}
+window.cbsblReady=function(){if(ready)return;ready=true;check()};
+setTimeout(function(){window.cbsblReady()},12000)})();</script>
 <script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('pinned');try{if(localStorage.getItem('cbsblPin')==='77785b83b7420f38')document.documentElement.classList.add('pinned')}catch(e){}</script>
 <div class="pinlock" role="dialog" aria-modal="true" aria-label="Enter PIN"><img src="icon-180.png?v=2" alt=""><h1>Enter PIN</h1><p id="pinmsg">Enter the 3-digit PIN to open CBSBL</p><div class="pindots" aria-hidden="true"><i></i><i></i><i></i></div><div class="pinpad"><button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button class="sp" tabindex="-1" aria-hidden="true"></button><button data-d="0">0</button><button class="del" aria-label="Delete">Delete</button></div></div>
 <style>
@@ -103,7 +112,7 @@ setTimeout(function(){try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el
 </style>
 <header class="top"><div class="wrap"><a class="brand" href="#scores" aria-label="CBSBL home"><img src="logo.png" alt=""></a><nav class="tabs" aria-label="Sections"><a href="#scores" data-tab="scores">Scores</a><a href="#top25" data-tab="top25">Top 25</a><a href="#standings" data-tab="standings">Standings</a><a href="#all" data-tab="teams">Teams</a></nav></div></header>
 
-<main id="app"><div class="wrap" style="padding-block:40px;color:var(--muted)">Loading teams…</div></main>
+<main id="app"></main>
 <nav class="bnav" aria-label="Sections"><a href="#scores" data-tab="scores"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 4v16"/></svg>Scores</a><a href="#top25" data-tab="top25"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Top 25</a><a href="#standings" data-tab="standings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Standings</a><a href="#all" data-tab="teams"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>Teams</a></nav>
 
 <style>
@@ -1121,7 +1130,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261221165203';
+const BUILD = '20261222013346';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
@@ -1136,8 +1145,8 @@ Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fet
   GAMES = {}; Object.keys(byDay).sort().forEach(k => { GAMES[k] = byDay[k].sort((a, b) => (a[9] || 9e15) - (b[9] || 9e15)); });
   Object.values(SCHED).forEach(list => { list.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[7] || 9e15) - (b[7] || 9e15)); }); if (tb) TABLES = tb; d.forEach(t => { TCONF[t.id] = t.conf; }); (g.ranks || []).forEach((id, i) => { if (id) RANK[id] = i + 1; });
   Object.values(GAMES).forEach(list => list.forEach(x => { if (x[7] === '' || x[8] === '') return; const aw = +x[7] > +x[8]; [[x[0], aw], [x[2], !aw]].forEach(([id, w]) => { if (!id) return; const r = REC[id] || (REC[id] = [0, 0]); r[w ? 0 : 1]++; }); }));
-  route(); })
-  .catch(() => { app.innerHTML = '<div class="wrap" style="padding-block:40px">Couldn’t load the team data.</div>'; });
+  route(); window.cbsblReady && window.cbsblReady(); })
+  .catch(() => { app.innerHTML = '<div class="wrap" style="padding-block:40px">Couldn’t load the team data.</div>'; window.cbsblReady && window.cbsblReady(); });
 // Smooth page changes: a quick cross-fade between pages (where the phone supports it),
 // each page opens at the top, and going back to a list puts you where you were
 const SCROLL = {}; let lastHash = location.hash || '#scores';
