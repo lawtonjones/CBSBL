@@ -845,7 +845,7 @@ const FLAIR = {   // a = logo width / height
   fla: { a: 2.677 }, miss: { a: 2.205, c: '#0E172B' }, tenn: { a: 1.489 }, van: { a: 2.637 }, tex: { a: 2.502 },
   uga: { a: 2.597 }, msst: { a: 1.771 }, tamu: { a: 2.079 }, lsu: { a: 2.935, y: '56%' }, ou: { a: 5.469 },
   ala: { a: 1.763, k: 1.17, y: '20%' },   // k = width as a share of the card, for logos whose letters would look small at full height
-  sc: { a: 2.24 }, aub: { a: 1.947, c: '#08182D' }, miz: { a: 6.301 }, ark: { a: 2.236 }, uk: { a: 1.874 }, usc: { a: 2.677 },
+  sc: { a: 2.24 }, aub: { a: 1.947, c: '#08182D' }, miz: { a: 6.301, c: '#0E0C0D' }, ark: { a: 2.236 }, uk: { a: 1.874 }, usc: { a: 2.677 },
   ucla: { a: 2.052 },
   vt: { a: 2.86, c: '#450022' }, pitt: { a: 1.787 }, clem: { a: 1.846 }, unc: { a: 1.991, c: '#6498D0' }, cal: { a: 2.801 }, duke: { a: 2.579 }, nd: { a: 1.68, c: '#08182C' },   // c = a set darker shade of the team color (same hue)
   ncst: { a: 3.225 }, wake: { a: 7.277, k: 0.94, c: '#070707' }, stan: { a: 1.891 }, fsu: { a: 2.834 }, uva: { a: 2.154, c: '#191F34' }, bc: { a: 1.947 }, mia: { a: 3.333 }, gt: { a: 1.905, c: '#00223D' }, lou: { a: 3.299 },
@@ -1159,7 +1159,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222185915';
+const BUILD = '20261222190538';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
