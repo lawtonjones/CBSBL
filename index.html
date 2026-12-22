@@ -82,6 +82,7 @@ html.pinned .pinlock{display:none}
   animation:splashIn .7s .2s cubic-bezier(.34,1.56,.64,1) forwards}
 @keyframes splashIn{0%{opacity:0;transform:scale(.55)}38%{opacity:1}100%{opacity:1;transform:scale(1)}}
 .splash.out{opacity:0}
+.scap{position:fixed;left:0;right:0;top:0;height:2px;z-index:10001;pointer-events:none;background:#2356DB}
 .splash.quick{opacity:0;animation:splashQuick .25s .15s forwards;transition:opacity .35s ease}
 .splash.quick img{animation:none;opacity:1;transform:none}
 .splash.quick.out{animation:none;opacity:0}
@@ -93,19 +94,19 @@ html.pinned .pinlock{display:none}
 .splash.out img{transform:scale(1.06);transition:transform .6s ease}
 @media (prefers-reduced-motion:reduce){.splash img{animation:none;opacity:1;transform:none}}
 </style>
-<div class="splash" aria-hidden="true"><img src="splash-logo.png" alt=""></div>
+<div class="scap" aria-hidden="true"></div><div class="splash" aria-hidden="true"><img src="splash-logo.png" alt=""></div>
 <script>(function(){var el=document.querySelector('.splash');var seen=false;try{seen=sessionStorage.getItem('cbsblSplash')==='1'}catch(e){}
 // The opening screen doubles as the loading screen: it stays up until the teams have loaded.
 // First launch: full logo animation, at least 1.9 s. Later loads (reloads, updates): the logo is already in place, shown only if loading takes a moment.
+if(seen){var c0=document.querySelector('.scap');if(c0){c0.style.background=getComputedStyle(document.documentElement).backgroundColor;setTimeout(function(){if(!done)c0.style.background='#2356DB'},150)}}
 var t0=Date.now(),min=seen?0:1900,ready=false,done=false;if(seen)el.classList.add('quick');
 // status bar matches the opening screen while it's up (no white or blue flash at the top)
 window.__splashUp=true;
 function bar(c){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}
 function hide(){if(done)return;done=true;window.__splashUp=false;
-// iPhones color the strip behind the clock from what was at the top of the screen and can keep the opening screen's blue
-// after it's gone: once it's removed, give the phone a fresh color and a 1px scroll so it looks again
-function nudge(){var c=window.__topMeta||'#F3F6FC';bar(c==='#F3F6FC'?'#F3F6FD':'#F3F6FC');requestAnimationFrame(function(){bar(c);var y=scrollY;scrollTo(0,y+1);requestAnimationFrame(function(){scrollTo(0,y)})})}
-setTimeout(nudge,700);setTimeout(nudge,1500);try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)}
+// iPhones color the strip behind the clock from the fixed element touching the top of the screen. A thin cap sits there:
+// blue under the opening screen, then the page's own color the moment it fades, so the phone recolors the strip (no lingering blue)
+var cap=document.querySelector('.scap');if(cap){cap.style.background=getComputedStyle(document.documentElement).backgroundColor||'#F3F6FC';setTimeout(function(){cap.remove()},2500)}try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)}
 function check(){if(ready&&Date.now()-t0>=min)hide();else if(ready)setTimeout(hide,min-(Date.now()-t0))}
 setTimeout(function(){if(!done)el.classList.add('pulsing')},seen?150:900);   // after the pop-in, the logo pulses until the app is ready
 window.cbsblReady=function(){if(ready)return;ready=true;check()};
@@ -1167,7 +1168,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222050709';
+const BUILD = '20261222050934';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
