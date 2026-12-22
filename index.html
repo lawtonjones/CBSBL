@@ -105,8 +105,10 @@ window.__splashUp=true;
 function bar(c){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}
 function hide(){if(done)return;done=true;window.__splashUp=false;
 // iPhones color the strip behind the clock from the fixed element touching the top of the screen. A thin cap sits there:
-// blue under the opening screen, then the page's own color the moment it fades, so the phone recolors the strip (no lingering blue)
-var cap=document.querySelector('.scap');if(cap){cap.style.background=getComputedStyle(document.documentElement).backgroundColor||'#F3F6FC';setTimeout(function(){cap.remove()},2500)}try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)}
+// blue under the opening screen, then the page's own color, so the phone recolors the strip (no lingering blue)
+// The phone takes about half a second to notice, so the cap changes first and the screen fades just after: the strip and the page turn light together
+var cap=document.querySelector('.scap'),lag=0;if(cap){lag=getComputedStyle(cap).backgroundColor==='rgb(35, 86, 219)'?450:0;cap.style.background=getComputedStyle(document.documentElement).backgroundColor||'#F3F6FC';setTimeout(function(){cap.remove()},lag+2500)}
+try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},650)},lag)}
 function check(){if(ready&&Date.now()-t0>=min)hide();else if(ready)setTimeout(hide,min-(Date.now()-t0))}
 setTimeout(function(){if(!done)el.classList.add('pulsing')},seen?150:900);   // after the pop-in, the logo pulses until the app is ready
 window.cbsblReady=function(){if(ready)return;ready=true;check()};
@@ -1168,7 +1170,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222050934';
+const BUILD = '20261222051235';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
