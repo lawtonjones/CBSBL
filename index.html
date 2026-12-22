@@ -850,6 +850,7 @@ const FLAIR = {   // a = logo width / height
   vt: { a: 2.86, c: '#450022' }, pitt: { a: 1.787 }, clem: { a: 1.846 }, unc: { a: 1.991, c: '#6498D0' }, cal: { a: 1.245 }, duke: { a: 2.579 }, nd: { a: 1.68, c: '#08182C' },   // c = a set darker shade of the team color (same hue)
   ncst: { a: 3.225 }, wake: { a: 7.277, k: 0.94, c: '#070707' }, stan: { a: 1.891 }, fsu: { a: 2.834 }, uva: { a: 2.154, c: '#191F34' }, bc: { a: 1.947 }, mia: { a: 3.333 }, gt: { a: 1.905, c: '#00223D' }, lou: { a: 3.299 },
   md: { a: 3.25, k: 0.94 }, osu: { a: 4.342, k: 0.94 }, ind: { a: 1.854 }, ill: { a: 6.377, k: 0.94 }, iowa: { a: 1.896, c: '#070707' }, msu: { a: 2.161 }, nu: { a: 3.126 }, psu: { a: 2.792, c: '#03152E' }, mich: { a: 1.921, c: '#001B35' }, neb: { a: 2.135 }, ore: { a: 2.534 }, wash: { a: 2.222 }, rutg: { a: 2.545 }, pur: { a: 2.821, c: '#070707' }, minn: { a: 2.48 },
+  pepp: { a: 4.402, k: 0.94, c: '#001640' }, hc: { a: 4.109, k: 0.94 }, fres: { a: 2.672, k: 0.94 }, ccu: { a: 3.502, k: 0.94 }, rice: { a: 2.242, c: '#001640' }, csuf: { a: 4.045, k: 0.94, c: '#001B35' }, wich: { a: 2.042, c: '#121212' },
   orst: { a: 2.939, c: '#8A4122', l2: 1, c2: '#B85A2D' },   // two-tone: dark outline + lighter letters
   okst: { a: 1.972, k: 0.94 }, ucf: { a: 2.599, c: '#070707' }, utah: { a: 1.657 }, wvu: { a: 3.365, k: 1.06, c: '#001C3B' }, ttu: { a: 4.109, k: 0.94 }, ksu: { a: 1.798 }, tcu: { a: 2.102 }, bay: { a: 3.223, k: 0.94 }, asu: { a: 2.137 }, hou: { a: 7.73, k: 0.94 }, byu: { a: 4.228, k: 0.94, c: '#002041' }, cin: { a: 3.746, k: 0.94 }, ariz: { a: 3.745, k: 0.94, c: '#081934' }, ku: { a: 1.877 },
 };
@@ -1157,7 +1158,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222044126';
+const BUILD = '20261222045032';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
