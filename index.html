@@ -63,7 +63,9 @@ html.pinned .pinlock{display:none}
 .pinpad .sp{visibility:hidden}
 
 .hero.hasflair{position:relative;overflow:hidden;isolation:isolate}
-.hero .flair{position:absolute;inset:0;z-index:0;pointer-events:none;-webkit-mask-size:auto 88%;mask-size:auto 88%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.hero .flair{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;-webkit-mask-size:auto 88%;mask-size:auto 88%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center}
+.hero .flair.ready{opacity:1}
+.hero .flair.fade{transition:opacity .35s ease}
 .hero.hasflair > .wrap{position:relative;z-index:1}
 </style>
 </head>
@@ -858,12 +860,19 @@ const sizeFlair = () => document.querySelectorAll('.hero .flair').forEach(el => 
   if (el.dataset.home) { if (FLAIR_H[tid] !== H) { FLAIR_H[tid] = H; try { localStorage.setItem('cbsblFlairH', JSON.stringify(FLAIR_H)); } catch (e) {} } }
   else if (FLAIR_H[tid]) H = FLAIR_H[tid];
   const k = +el.dataset.k; const w = k ? W * k : Math.min(W * 1.17, H * a);
-  el.style.webkitMaskSize = el.style.maskSize = `${w}px ${w / a}px`; if (el.dataset.y) el.style.webkitMaskPosition = el.style.maskPosition = `center ${el.dataset.y}`; });
+  el.style.webkitMaskSize = el.style.maskSize = `${w}px ${w / a}px`; if (el.dataset.y) el.style.webkitMaskPosition = el.style.maskPosition = `center ${el.dataset.y}`;
+  // show it once it's sized and its image is on the phone (instantly if already downloaded, otherwise a soft fade-in)
+  if (!el.classList.contains('ready')) loadFlair(tid).then(() => el.classList.add('ready')); });
+// Header logos: small files, all downloaded quietly in the background once the app is up, so team pages open with theirs already there
+const FLV = 2, FL_OK = {}, FL_P = {};
+const flairUrl = id => `flair/${id}.png?v=${FLV}`;
+const loadFlair = id => FL_P[id] || (FL_P[id] = new Promise(res => { const im = new Image(); im.onload = im.onerror = () => { FL_OK[id] = 1; res(); }; im.src = flairUrl(id); }));
+const preloadFlair = () => { const ids = Object.keys(FLAIR); let i = 0; const next = () => { if (i < ids.length) loadFlair(ids[i++]).then(next); }; for (let n = 0; n < 4; n++) next(); };
 // size again whenever a header is drawn or redrawn (player season switch, page changes)
 new MutationObserver(() => requestAnimationFrame(sizeFlair)).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
 addEventListener('resize', sizeFlair);
 const flairTag = (t, home) => { const f = FLAIR[t.id]; if (!f) return ''; requestAnimationFrame(() => requestAnimationFrame(sizeFlair));
-  return `<div class="flair" aria-hidden="true" data-a="${f.a}" data-t="${t.id}"${home ? ' data-home="1"' : ''}${f.k ? ` data-k="${f.k}"` : ''}${f.y ? ` data-y="${f.y}"` : ''} style="background:${f.c || flairColor(t.color)};-webkit-mask-image:url(flair/${t.id}.png);mask-image:url(flair/${t.id}.png)"></div>`; };
+  return `<div class="flair${FL_OK[t.id] ? '' : ' fade'}" aria-hidden="true" data-a="${f.a}" data-t="${t.id}"${home ? ' data-home="1"' : ''}${f.k ? ` data-k="${f.k}"` : ''}${f.y ? ` data-y="${f.y}"` : ''} style="background:${f.c || flairColor(t.color)};-webkit-mask-image:url(${flairUrl(t.id)});mask-image:url(${flairUrl(t.id)})"></div>`; };
 
 // National-title trophies Lawton made (trophy/cws<N>.png); other counts fall back to text
 const TROPHY = [1, 2, 3, 4, 5, 6, 7, 8, 12];
@@ -1138,7 +1147,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222025441';
+const BUILD = '20261222025842';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
@@ -1153,7 +1162,7 @@ Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fet
   GAMES = {}; Object.keys(byDay).sort().forEach(k => { GAMES[k] = byDay[k].sort((a, b) => (a[9] || 9e15) - (b[9] || 9e15)); });
   Object.values(SCHED).forEach(list => { list.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[7] || 9e15) - (b[7] || 9e15)); }); if (tb) TABLES = tb; d.forEach(t => { TCONF[t.id] = t.conf; }); (g.ranks || []).forEach((id, i) => { if (id) RANK[id] = i + 1; });
   Object.values(GAMES).forEach(list => list.forEach(x => { if (x[7] === '' || x[8] === '') return; const aw = +x[7] > +x[8]; [[x[0], aw], [x[2], !aw]].forEach(([id, w]) => { if (!id) return; const r = REC[id] || (REC[id] = [0, 0]); r[w ? 0 : 1]++; }); }));
-  route(); window.cbsblReady && window.cbsblReady(); })
+  route(); window.cbsblReady && window.cbsblReady(); setTimeout(preloadFlair, 1500); })
   .catch(() => { app.innerHTML = '<div class="wrap" style="padding-block:40px">Couldn’t load the team data.</div>'; window.cbsblReady && window.cbsblReady(); });
 // Smooth page changes: a quick cross-fade between pages (where the phone supports it),
 // each page opens at the top, and going back to a list puts you where you were
