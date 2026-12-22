@@ -847,7 +847,7 @@ const FLAIR = {   // a = logo width / height
   ucla: { a: 2.052 },
   vt: { a: 2.988, c: '#450022' }, pitt: { a: 1.787 }, clem: { a: 1.846 }, unc: { a: 1.991, c: '#6498D0' }, cal: { a: 1.245 }, duke: { a: 2.579 }, nd: { a: 1.68, c: '#08182C' },   // c = a set darker shade of the team color (same hue)
   ncst: { a: 3.225 }, wake: { a: 7.277, k: 0.94, c: '#070707' }, stan: { a: 1.891 }, fsu: { a: 2.834 }, uva: { a: 2.154, c: '#191F34' }, bc: { a: 1.947 }, mia: { a: 3.333 }, gt: { a: 1.905, c: '#00223D' }, lou: { a: 3.299 },
-  md: { a: 3.25, k: 0.94 }, osu: { a: 4.342, k: 0.94 }, ind: { a: 1.854 }, ill: { a: 6.377, k: 0.94 }, iowa: { a: 1.896, c: '#070707' }, msu: { a: 2.161 }, nu: { a: 3.126 }, psu: { a: 2.792, c: '#03152E' }, mich: { a: 1.921, c: '#001B35' }, neb: { a: 2.135 }, ore: { a: 2.521 }, wash: { a: 2.222 }, rutg: { a: 2.545 }, pur: { a: 2.821, c: '#070707' },
+  md: { a: 3.25, k: 0.94 }, osu: { a: 4.342, k: 0.94 }, ind: { a: 1.854 }, ill: { a: 6.377, k: 0.94 }, iowa: { a: 1.896, c: '#070707' }, msu: { a: 2.161 }, nu: { a: 3.126 }, psu: { a: 2.792, c: '#03152E' }, mich: { a: 1.921, c: '#001B35' }, neb: { a: 2.135 }, ore: { a: 2.521, k: 0.9 }, wash: { a: 2.222 }, rutg: { a: 2.545 }, pur: { a: 2.821, c: '#070707' },
 };
 // shade < 1 darkens the team color; > 1 mixes in white (for near-black teams where darker wouldn't show)
 const shade = (c, f) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(f <= 1 ? v * f : v + (255 - v) * (f - 1)).toString(16).padStart(2, '0'); }).join('');
@@ -1148,7 +1148,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222034354';
+const BUILD = '20261222034823';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
