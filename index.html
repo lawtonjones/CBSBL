@@ -872,7 +872,7 @@ const sizeFlair = () => document.querySelectorAll('.hero .flair').forEach(el => 
   if (!el.classList.contains('ready')) loadFlair(el.dataset.u || tid).then(() => el.classList.add('ready')); });
 // Header logos: small files, all downloaded quietly in the background once the app is up, so team pages open with theirs already there
 // Conference logos: small files, downloaded in the background right after the app opens
-const CF_OK = {}; const confUrl = id => `conf/${id}.png?v=hd2`;
+const CF_OK = {}; const confUrl = id => `conf/${id}.png?v=hd3`;
 const preloadConf = () => CONFS.forEach(c => { const im = new Image(); im.onload = () => { CF_OK[c[0]] = 1; }; im.src = confUrl(c[0]); });
 const FLV = 7, FL_OK = {}, FL_P = {};
 const flairUrl = id => `flair/${id}.png?v=${FLV}`;   // id may be a second layer such as 'orst_2'
@@ -1159,7 +1159,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222071353';
+const BUILD = '20261222071426';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
