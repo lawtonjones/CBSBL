@@ -132,6 +132,8 @@ setTimeout(function(){window.cbsblReady()},12000)})();</script>
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:8px;max-width:760px}
 .ccard{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-decoration:none;color:inherit}
 .ccard .lg{width:100%;height:80px;display:flex;align-items:center;justify-content:center}.ccard .lg img{max-width:120px;max-height:80px;object-fit:contain}
+.ccard .lg img.fade{opacity:0;transition:opacity .3s ease}
+.ccard .lg img.fade.on{opacity:1}
 .ccard b{display:block;font-size:15px;line-height:1.25}
 .thero{background:var(--blue);color:#fff}
 .thero .wrap{padding-top:calc(28px + env(safe-area-inset-top));padding-bottom:20px;display:flex;flex-direction:column;gap:8px}
@@ -538,7 +540,7 @@ function list(conf){
   const sel = `<label class="confsel"><span class="sr">Conference</span><select onchange="location.hash = this.value || 'all'"><option value="">All Conferences</option>${[...CONFS].sort((a, b) => a[3].localeCompare(b[3])).map(c => `<option value="${c[0]}"${C && c[0] === C[0] ? ' selected' : ''}>${c[3]}</option>`).join('')}</select></label>`;
   const body = C
     ? `<div class="lhd"><h2>${esc(C[3])}</h2><span>${teams.filter(t => t.conf === C[0]).length} teams</span></div><div class="grid">${teams.filter(t => t.conf === C[0]).map(t => `<a class="tcard" href="#team-${t.id}"><img src="${t.logo}" alt=""><div><b>${esc(t.name)}</b><span>${esc(t.mascot)} · <span style="display:inline;white-space:nowrap">${esc(t.ovr26)}</span></span></div>${trophyTag(t)}<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA4B8" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`).join('')}</div>`
-    : `<div class="lhd"><h2>All Conferences</h2><span>${teams.length} teams</span></div><div class="cgrid">${CONFS.map(c => { const ts = teams.filter(t => t.conf === c[0]); return `<a class="ccard" href="#${c[0]}"><div class="lg"><img src="conf/${c[0]}.png?v=hd" alt=""></div><div><b>${esc(c[3])}</b><span>${ts.length} teams</span></div></a>`; }).join('')}</div>`;
+    : `<div class="lhd"><h2>All Conferences</h2><span>${teams.length} teams</span></div><div class="cgrid">${CONFS.map(c => { const ts = teams.filter(t => t.conf === c[0]); return `<a class="ccard" href="#${c[0]}"><div class="lg"><img src="${confUrl(c[0])}"${CF_OK[c[0]] ? '' : ' class="fade" onload="this.classList.add(\'on\')"'} alt=""></div><div><b>${esc(c[3])}</b><span>${ts.length} teams</span></div></a>`; }).join('')}</div>`;
   app.innerHTML = `<div class="wrap"><div class="sthead" style="padding-bottom:4px"><h1>Teams</h1>
     <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="q">Search all teams</label><input id="q" type="search" placeholder="Search teams" autocomplete="off" value="${esc(q)}"></div></div>
     <div id="hits"></div><div id="browse">${C ? '<a class="back cback" href="#all">‹ All conferences</a>' : ''}${body}</div></div>`;
@@ -867,6 +869,9 @@ const sizeFlair = () => document.querySelectorAll('.hero .flair').forEach(el => 
   // show it once it's sized and its image is on the phone (instantly if already downloaded, otherwise a soft fade-in)
   if (!el.classList.contains('ready')) loadFlair(el.dataset.u || tid).then(() => el.classList.add('ready')); });
 // Header logos: small files, all downloaded quietly in the background once the app is up, so team pages open with theirs already there
+// Conference logos: small files, downloaded in the background right after the app opens
+const CF_OK = {}; const confUrl = id => `conf/${id}.png?v=hd2`;
+const preloadConf = () => CONFS.forEach(c => { const im = new Image(); im.onload = () => { CF_OK[c[0]] = 1; }; im.src = confUrl(c[0]); });
 const FLV = 4, FL_OK = {}, FL_P = {};
 const flairUrl = id => `flair/${id}.png?v=${FLV}`;   // id may be a second layer such as 'orst_2'
 const loadFlair = id => FL_P[id] || (FL_P[id] = new Promise(res => { const im = new Image(); im.onload = im.onerror = () => { FL_OK[id] = 1; res(); }; im.src = flairUrl(id); }));
@@ -1152,7 +1157,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222043158';
+const BUILD = '20261222043341';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
@@ -1167,7 +1172,7 @@ Promise.all([fetch('teams.json', { cache: 'no-cache' }).then(r => r.json()), fet
   GAMES = {}; Object.keys(byDay).sort().forEach(k => { GAMES[k] = byDay[k].sort((a, b) => (a[9] || 9e15) - (b[9] || 9e15)); });
   Object.values(SCHED).forEach(list => { list.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (a[7] || 9e15) - (b[7] || 9e15)); }); if (tb) TABLES = tb; d.forEach(t => { TCONF[t.id] = t.conf; }); (g.ranks || []).forEach((id, i) => { if (id) RANK[id] = i + 1; });
   Object.values(GAMES).forEach(list => list.forEach(x => { if (x[7] === '' || x[8] === '') return; const aw = +x[7] > +x[8]; [[x[0], aw], [x[2], !aw]].forEach(([id, w]) => { if (!id) return; const r = REC[id] || (REC[id] = [0, 0]); r[w ? 0 : 1]++; }); }));
-  route(); window.cbsblReady && window.cbsblReady(); setTimeout(preloadFlair, 1500); })
+  route(); window.cbsblReady && window.cbsblReady(); preloadConf(); setTimeout(preloadFlair, 1500); })
   .catch(() => { app.innerHTML = '<div class="wrap" style="padding-block:40px">Couldn’t load the team data.</div>'; window.cbsblReady && window.cbsblReady(); });
 // Smooth page changes: a quick cross-fade between pages (where the phone supports it),
 // each page opens at the top, and going back to a list puts you where you were
