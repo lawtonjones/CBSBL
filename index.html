@@ -83,6 +83,10 @@ html.pinned .pinlock{display:none}
 .splash.quick{opacity:0;animation:splashQuick .25s .15s forwards;transition:opacity .35s ease}
 .splash.quick img{animation:none;opacity:1;transform:none}
 .splash.quick.out{animation:none;opacity:0}
+.splash.pulsing img{opacity:1;transform:scale(1);animation:splashPulse 1.1s ease-in-out infinite}
+.splash.pulsing.out img{animation-play-state:paused}
+@keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.splash.pulsing img{animation:none}}
 @keyframes splashQuick{to{opacity:1}}
 .splash.out img{transform:scale(1.06);transition:transform .6s ease}
 @media (prefers-reduced-motion:reduce){.splash img{animation:none;opacity:1;transform:none}}
@@ -94,6 +98,7 @@ html.pinned .pinlock{display:none}
 var t0=Date.now(),min=seen?0:1900,ready=false,done=false;if(seen)el.classList.add('quick');
 function hide(){if(done)return;done=true;try{sessionStorage.setItem('cbsblSplash','1')}catch(e){}el.classList.add('out');setTimeout(function(){el.remove()},650)}
 function check(){if(ready&&Date.now()-t0>=min)hide();else if(ready)setTimeout(hide,min-(Date.now()-t0))}
+setTimeout(function(){if(!done)el.classList.add('pulsing')},seen?150:900);   // after the pop-in, the logo pulses until the app is ready
 window.cbsblReady=function(){if(ready)return;ready=true;check()};
 setTimeout(function(){window.cbsblReady()},12000)})();</script>
 <script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('pinned');try{if(localStorage.getItem('cbsblPin')==='77785b83b7420f38')document.documentElement.classList.add('pinned')}catch(e){}</script>
@@ -1130,7 +1135,7 @@ function topColor(c){
 }
 
 // If the phone kept an older copy of the app, load the newest one
-const BUILD = '20261222013346';
+const BUILD = '20261222013632';
 const checkVersion = () => fetch('version.txt?' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sessionStorage.getItem('cbsbl.v' + v)) { try { sessionStorage.setItem('cbsbl.v' + v, '1'); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); } }).catch(() => {});
 checkVersion();
 // A Home Screen app usually resumes instead of reloading, so check again whenever it comes back on screen
