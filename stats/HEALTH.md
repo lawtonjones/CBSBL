@@ -1,4 +1,4 @@
-# Player stats health check (2026-12-26)
+# Player stats health check (2026-12-27)
 
 Official stats read for 0 teams tonight (309 already had last season's totals).
 
